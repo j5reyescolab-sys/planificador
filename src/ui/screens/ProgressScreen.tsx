@@ -5,18 +5,23 @@ import {
   constancy, goalHistory, goalWeek, overallHistory, weekStreak, type Mark,
 } from '../../domain/progress';
 import { addDaysISO, fromISO, toISO, weekStartISO } from '../../domain/time';
+import { monthlyEvolution, rewards } from '../../domain/stats';
+import { HoursByCategory } from './progress/HoursByCategory';
+import { MonthChart } from './progress/MonthChart';
+import { Rewards } from './progress/Rewards';
 import { GoalCard } from './progress/GoalCard';
 import { WeekChart } from './progress/WeekChart';
 
 const WEEKS = 8;
+const HISTORY_WEEKS = 26; // ~6 meses para la evolución mensual
 
 export function ProgressScreen() {
   const { goals, categories } = useProfile();
-  const { blocks, loadRange, setStatus } = usePlan();
+  const { blocks, tasks, loadRange, setStatus } = usePlan();
   const d = new Date();
   const now = { date: toISO(d), minute: d.getHours() * 60 + d.getMinutes() };
   const current = weekStartISO(fromISO(now.date));
-  const from = addDaysISO(current, -7 * (WEEKS - 1));
+  const from = addDaysISO(current, -7 * (HISTORY_WEEKS - 1));
   useEffect(() => { void loadRange(from, addDaysISO(current, 6)); }, [from, current, loadRange]);
 
   const active = goals.filter((g) => g.active);
@@ -33,6 +38,8 @@ export function ProgressScreen() {
   const rate = constancy(rows.flatMap((r) => r.history));
   const unanswered = overall.reduce((a, w) => a + w.pending, 0);
 
+  const months = monthlyEvolution(blocks, tasks, 6, now.date);
+  const doneTasks = tasks.filter((t) => t.status === 'done').length;
   const tap = async (goalId: string, dayIndex: number, mark: Mark) => {
     const date = addDaysISO(current, dayIndex);
     const next = mark === 'done' ? 'skipped' : mark === 'missed' ? 'planned' : 'done';
@@ -70,6 +77,19 @@ export function ProgressScreen() {
         <h2 className="mb-2 text-sm font-semibold">Sesiones por semana</h2>
         <WeekChart weeks={overall} />
       </section>
+      <HoursByCategory blocks={blocks} cats={categories} today={now.date} />
+      <div className="grid grid-cols-2 gap-2 text-center">
+        <div className={tile}>
+          <div className="text-xl font-semibold">{doneTasks}</div>
+          <div className="text-[11px] text-stone-500">tareas completadas</div>
+        </div>
+        <div className={tile}>
+          <div className="text-xl font-semibold">{tasks.length - doneTasks}</div>
+          <div className="text-[11px] text-stone-500">tareas pendientes</div>
+        </div>
+      </div>
+      <MonthChart months={months} />
+      <Rewards items={rewards(goals, blocks, tasks, now)} />
       {unanswered > 0 && (
         <p className="rounded-xl bg-stone-100 p-3 text-xs text-stone-600 dark:bg-stone-800
           dark:text-stone-300">

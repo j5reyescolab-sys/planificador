@@ -1,10 +1,7 @@
 # Pendientes
 
-Hecho: módulos 1 (base, perfil), 2 (onboarding), 3 (motor + Hoy), 4 (calendario) 5 (tareas) confirmaciones ✓/✗ + Progreso básico 6 (reorganización con propuestas) y 8 (asistente de texto y voz).
+Hecho: módulos 1 (base, perfil), 2 (onboarding), 3 (motor + Hoy), 4 (calendario) 5 (tareas) confirmaciones ✓/✗ + Progreso básico 6 (reorganización con propuestas) 7 (progreso: horas por categoría, tareas, evolución mensual, premios) y 8 (asistente de texto y voz).
 
-- **7. Progreso (resto)**: horas por categoría (trabajo, proyectos, deporte, ocio, descanso),
-  tareas completadas, evolución mensual, premios a la constancia. Ya hecho: ticks ✓/✗ por
-  objetivo, gráfico semanal, racha y constancia (`/progreso`).
 - Asistente (`docs/asistente.md`): probar el micrófono en un móvil real (solo verificado el modo
   texto con Playwright); lista de intenciones ampliable (hábitos, recordatorios, bloques de
   trabajo/descanso con hora fija, «añade otro día»); Whisper en el navegador como STT local.

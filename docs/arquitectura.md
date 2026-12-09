@@ -77,3 +77,6 @@ sola vía para que nada cambie el calendario sin que el usuario lo vea.
 
 ## Asistente (`src/assistant/`, `state/useAssistant.ts`, `ui/assistant/`)
 Ver `docs/asistente.md`. Capas: nlu → dialog → Effect → run (stores) → propuesta.
+
+## Estadísticas (`domain/stats.ts`, `ui/screens/progress/`)
+`hoursByCategory` (hecho vs planificado, semana/mes), `monthlyEvolution` (6 meses), `rewards` (premios por constancia: rachas, constancia ≥80 %, tareas). La pantalla carga ~26 semanas de bloques.
