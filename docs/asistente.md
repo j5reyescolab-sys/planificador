@@ -4,7 +4,8 @@ Componentes independientes:
 1. **Captura**: solo al pulsar el micrófono; permiso explícito; nunca en segundo plano.
 2. **Voz → texto**: Web Speech API (`SpeechRecognition`, es-ES, resultados parciales en vivo).
    Chrome/Edge/Safari. Firefox no la tiene → se usa el modo texto.
-3. **Lenguaje natural**: analizador propio en español (reglas + diccionarios):
+3. **Lenguaje natural**: analizador propio en español (reglas + diccionarios). Ya existe la
+   base para UNA tarea por frase en `domain/nlp/` (`parseQuickTask`, con tests):
    separa frases ("y", comas), detecta fechas ("mañana", "el viernes"), duraciones
    ("una hora", "30 min"), restricciones ("antes de las seis"), categoría por palabras clave
    y prioridad. Si falta algo imprescindible, pregunta.

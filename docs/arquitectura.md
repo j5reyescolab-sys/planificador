@@ -43,3 +43,14 @@ Componentes reutilizados en Perfil: `FixedList`, `GoalEditor`, `FeasibilityBanne
   despierto (aviso y el bloque vuelve). Un bloque movido queda **fijado** (`locked`): replanificar
   no lo toca. Tocar un bloque abre acciones: hecho, saltar, quitar.
 - `usePlan.loadRange(from,to)` carga el rango visible; Hoy usa `load()` (semana actual).
+
+## Tareas (`ui/screens/TasksScreen.tsx` + `tasks/`, store `state/useTasks.ts`)
+- **Alta rápida**: una frase → `domain/nlp/quickTask.ts` (fecha, duración, prioridad, categoría,
+  repetición; muestra lo entendido antes de crear). Es la base del analizador del asistente.
+- Lista con filtros (estado, categoría) y **matriz de Eisenhower** (`domain/priorities.ts`);
+  estado ○ pendiente → ◐ en curso → ● hecha; edición completa (`TaskForm`).
+- **Repetición** (`domain/recurrence.ts`): al completar una tarea que se repite se crea la
+  siguiente (desde hoy si va tarde). Al completar: sus bloques pasados cuentan como hechos y los
+  futuros se liberan. Eliminar borra también sus bloques.
+- **Al calendario**: «Encajar en mi semana» llama al motor; o se arrastra la tarea desde la
+  bandeja del calendario (`calendar/TaskInbox`) a una hora → bloque fijado (`locked`).

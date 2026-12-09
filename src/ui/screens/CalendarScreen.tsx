@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { DndContext, DragOverlay } from '@dnd-kit/core';
 import { useProfile } from '../../state/useProfile';
 import { usePlan } from '../../state/usePlan';
 import { addDaysISO, fromISO, toISO } from '../../domain/time';
-import {
-  canPlace, monthGrid, todayISO, visibleHours, weekDates,
-} from '../../domain/calendar';
-import type { PlanBlock } from '../../domain/types';
+import { monthGrid, todayISO, visibleHours, weekDates } from '../../domain/calendar';
 import { Segmented } from '../components/ui';
 import { TimeGrid } from './calendar/TimeGrid';
+import { TaskChip, TaskInbox } from './calendar/TaskInbox';
+import { useCalendarDrag } from './calendar/useCalendarDrag';
 import { DayHeaders } from './calendar/DayHeaders';
 import { WeekGoals } from './calendar/WeekGoals';
 import { MonthView } from './calendar/MonthView';
@@ -34,11 +34,14 @@ function title(view: View, anchor: string): string {
 
 export function CalendarScreen() {
   const { profile, fixed, goals, categories } = useProfile();
-  const { blocks, tasks, events, loadRange, moveBlock, removeBlock, setStatus } = usePlan();
+  const { blocks, tasks, events, loadRange, moveBlock, addBlock, removeBlock, setStatus } =
+    usePlan();
   const [view, setView] = useState<View>('week');
   const [anchor, setAnchor] = useState(todayISO());
   const [picked, setPicked] = useState<string | null>(null);
   const [toast, setToast] = useState('');
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const hourPx = view === 'day' ? 56 : 38;
 
   const dates = useMemo(() => view === 'day' ? [anchor] : view === 'week' ? weekDates(anchor)
     : monthGrid(anchor), [view, anchor]);
@@ -48,6 +51,10 @@ export function CalendarScreen() {
     const t = setTimeout(() => setToast(''), 2500);
     return () => clearTimeout(t);
   }, [toast]);
+  const drag = useCalendarDrag({
+    dates, hourPx, fromHour: profile ? visibleHours(profile).from : 0, blocks, tasks,
+    profile: profile!, bodyRef, notify: setToast, moveBlock, addBlock,
+  });
   if (!profile) return null;
 
   const ctx = { goals, tasks, fixed, events, categories };
@@ -56,14 +63,6 @@ export function CalendarScreen() {
     const d = fromISO(anchor);
     if (view === 'month') setAnchor(toISO(new Date(d.getFullYear(), d.getMonth() + dir, 1)));
     else setAnchor(addDaysISO(anchor, dir * (view === 'week' ? 7 : 1)));
-  };
-  const onMove = (b: PlanBlock, date: string, start: number) => {
-    const check = canPlace(blocks, b, date, start, profile);
-    if (!check.ok) { setToast(check.reason); return false; }
-    if (date !== b.date || start !== Number(b.start.slice(0, 2)) * 60 + Number(b.start.slice(3))) {
-      void moveBlock(b.id, date, start);
-    }
-    return true;
   };
   const open = (d: string) => { setAnchor(d); setView('day'); };
   const nav = 'rounded-lg px-2.5 py-1 text-sm hover:bg-stone-100 dark:hover:bg-stone-800';
@@ -87,11 +86,19 @@ export function CalendarScreen() {
           categories={categories} onPick={open} />
       ) : (
         <>
-          <DayHeaders dates={dates} blocks={blocks} profile={profile} fixed={fixed}
-            onPick={open} />
-          <TimeGrid dates={dates} blocks={blocks} ctx={ctx} hours={visibleHours(profile)}
-            hourPx={view === 'day' ? 56 : 38} compact={view === 'week'}
-            onSelect={(b) => setPicked(b.id)} onMove={onMove} />
+          <DndContext sensors={drag.sensors} onDragStart={drag.onDragStart}
+            onDragEnd={drag.onDragEnd}>
+            <TaskInbox tasks={tasks} categories={categories}
+              scheduled={new Set(blocks.filter((b) => b.source === 'task').map((b) => b.refId))} />
+            <DayHeaders dates={dates} blocks={blocks} profile={profile} fixed={fixed}
+              onPick={open} />
+            <TimeGrid dates={dates} blocks={blocks} ctx={ctx} hours={visibleHours(profile)}
+              hourPx={hourPx} compact={view === 'week'} bodyRef={bodyRef}
+              onSelect={(b) => setPicked(b.id)} />
+            <DragOverlay>
+              {drag.activeTask && <TaskChip task={drag.activeTask} categories={categories} />}
+            </DragOverlay>
+          </DndContext>
         </>
       )}
       {view === 'week' && <WeekGoals blocks={blocks} goals={goals} categories={categories} />}

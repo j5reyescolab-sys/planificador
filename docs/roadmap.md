@@ -1,8 +1,7 @@
 # Pendientes
 
-Hecho: módulos 1 (base, perfil), 2 (onboarding), 3 (motor + Hoy) y 4 (calendario).
+Hecho: módulos 1 (base, perfil), 2 (onboarding), 3 (motor + Hoy), 4 (calendario) y 5 (tareas).
 
-- **5. Tareas**: alta rápida, 4 prioridades, recurrencias, estados, arrastrar al calendario.
 - **6. Reorganización**: Proposal/Action, aceptar/rechazar, "he perdido X horas".
 - **7. Progreso**: horas por categoría, cumplimiento, rachas, evolución mensual.
 - **8. Asistente**: modo texto → voz (ver `docs/asistente.md`).
@@ -11,3 +10,6 @@ Hecho: módulos 1 (base, perfil), 2 (onboarding), 3 (motor + Hoy) y 4 (calendari
 - Motor: equilibrar la semana (mover carga de días llenos a ligeros) y tareas recurrentes.
 - Calendario: crear/editar eventos puntuales y bloques a mano; redimensionar bloques; mover
   entre días arrastrando también en el móvil con scroll (revisar en dispositivo real).
+- Tareas: el analizador de frases (`domain/nlp`) solo entiende una tarea por frase; el asistente
+  (módulo 8) debe separar varias tareas, horarios («antes de las seis») y consultas.
+- Tareas: reprogramar automáticamente las vencidas (módulo 6).

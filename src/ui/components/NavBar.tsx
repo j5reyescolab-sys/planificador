@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 const ITEMS = [
   { to: '/hoy', label: 'Hoy', icon: '☀️' },
   { to: '/calendario', label: 'Calendario', icon: '🗓️' },
+  { to: '/tareas', label: 'Tareas', icon: '✅' },
   { to: '/perfil', label: 'Perfil', icon: '👤' },
 ];
 

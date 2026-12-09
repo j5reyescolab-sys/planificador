@@ -1,8 +1,5 @@
-import { useRef } from 'react';
-import {
-  DndContext, MouseSensor, TouchSensor, useDraggable, useSensor, useSensors,
-  type DragEndEvent,
-} from '@dnd-kit/core';
+import type { RefObject } from 'react';
+import { useDraggable } from '@dnd-kit/core';
 import { blockSpan, toMin } from '../../../domain/time';
 import { colorOf, labelOf, type LabelCtx } from '../../../domain/blockLabel';
 import { isMovable, todayISO } from '../../../domain/calendar';
@@ -44,34 +41,19 @@ function BlockCard({ b, ctx, top, height, compact, onSelect }: {
 }
 
 /** Cuadrícula horaria compartida por la vista diaria y la semanal. */
-export function TimeGrid({ dates, blocks, ctx, hours, hourPx, compact, onSelect, onMove }: {
+export function TimeGrid({ dates, blocks, ctx, hours, hourPx, compact, onSelect, bodyRef }: {
   dates: string[]; blocks: PlanBlock[]; ctx: LabelCtx; hours: { from: number; to: number };
   hourPx: number; compact: boolean; onSelect: (b: PlanBlock) => void;
-  /** Devuelve false si el movimiento no es válido (el bloque vuelve a su sitio). */
-  onMove: (b: PlanBlock, date: string, start: number) => boolean;
+  /** Referencia a la zona de columnas, para convertir una posición en día y hora. */
+  bodyRef: RefObject<HTMLDivElement | null>;
 }) {
-  const body = useRef<HTMLDivElement>(null);
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
-  );
   const pxMin = hourPx / 60;
   const px = (min: number) => (min - hours.from * 60) * pxMin;
   const today = todayISO();
   const now = new Date().getHours() * 60 + new Date().getMinutes();
 
-  const onDragEnd = (e: DragEndEvent) => {
-    const b = blocks.find((x) => x.id === e.active.id);
-    if (!b || !body.current) return;
-    const colW = body.current.clientWidth / dates.length;
-    const idx = Math.max(0, Math.min(dates.length - 1,
-      dates.indexOf(b.date) + Math.round(e.delta.x / colW)));
-    const start = Math.round((toMin(b.start) + e.delta.y / pxMin) / 15) * 15;
-    onMove(b, dates[idx], start);
-  };
-
   return (
-    <DndContext sensors={sensors} onDragEnd={onDragEnd}>
+    <>
       <div className="flex" style={{ height: (hours.to - hours.from) * hourPx }}>
         <div className="relative shrink-0" style={{ width: GUTTER }}>
           {Array.from({ length: hours.to - hours.from }, (_, i) => (
@@ -79,7 +61,7 @@ export function TimeGrid({ dates, blocks, ctx, hours, hourPx, compact, onSelect,
               text-stone-400" style={{ top: i * hourPx }}>{hours.from + i}:00</span>
           ))}
         </div>
-        <div ref={body} className="relative grid flex-1 border-l border-stone-200
+        <div ref={bodyRef} className="relative grid flex-1 border-l border-stone-200
           dark:border-stone-800" style={{ gridTemplateColumns: `repeat(${dates.length}, 1fr)` }}>
           {Array.from({ length: hours.to - hours.from }, (_, i) => (
             <div key={i} className="pointer-events-none absolute inset-x-0 border-t
@@ -100,6 +82,6 @@ export function TimeGrid({ dates, blocks, ctx, hours, hourPx, compact, onSelect,
           ))}
         </div>
       </div>
-    </DndContext>
+    </>
   );
 }

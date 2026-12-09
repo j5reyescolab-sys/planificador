@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { useProfile } from './state/useProfile';
 import { NavBar } from './ui/components/NavBar';
 import { TodayScreen } from './ui/screens/TodayScreen';
+import { TasksScreen } from './ui/screens/TasksScreen';
 import { CalendarScreen } from './ui/screens/CalendarScreen';
 import { ProfileScreen } from './ui/screens/ProfileScreen';
 import { OnboardingScreen } from './ui/screens/onboarding/OnboardingScreen';
@@ -20,6 +21,7 @@ export function App() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-24 pt-6 md:pb-10">
         <Routes>
           <Route path="/hoy" element={<TodayScreen />} />
+          <Route path="/tareas" element={<TasksScreen />} />
           <Route path="/calendario" element={<CalendarScreen />} />
           <Route path="/perfil" element={<ProfileScreen />} />
           <Route path="*" element={<Navigate to="/hoy" replace />} />

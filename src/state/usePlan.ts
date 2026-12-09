@@ -19,6 +19,7 @@ interface PlanState {
   load: () => Promise<void>;
   loadRange: (from: string, to: string) => Promise<void>;
   moveBlock: (id: string, date: string, start: number) => Promise<void>;
+  addBlock: (b: PlanBlock) => Promise<void>;
   removeBlock: (id: string) => Promise<void>;
   /** Replanifica desde ahora. Conserva lo hecho, saltado o bloqueado. Devuelve el resultado. */
   generate: () => Promise<PlanResult>;
@@ -56,6 +57,10 @@ export const usePlan = create<PlanState>((set, get) => ({
     const b = (await blockRepo.get(id));
     if (!b) return;
     await blockRepo.put(movedBlock(b, date, start));
+    await get().loadRange(get().range.from, get().range.to);
+  },
+  async addBlock(b) {
+    await blockRepo.put(b);
     await get().loadRange(get().range.from, get().range.to);
   },
   async removeBlock(id) {

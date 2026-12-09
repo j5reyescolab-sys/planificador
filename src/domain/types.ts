@@ -122,6 +122,7 @@ export type UserProfile = z.infer<typeof UserProfile>;
 export type FixedSchedule = z.infer<typeof FixedSchedule>;
 export type Goal = z.infer<typeof Goal>;
 export type Priority = z.infer<typeof Priority>;
+export type Recurrence = z.infer<typeof Recurrence>;
 export type Task = z.infer<typeof Task>;
 export type CalendarEvent = z.infer<typeof CalendarEvent>;
 export type PlanBlock = z.infer<typeof PlanBlock>;
