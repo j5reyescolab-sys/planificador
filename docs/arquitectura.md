@@ -68,3 +68,9 @@ Componentes reutilizados en Perfil: `FixedList`, `GoalEditor`, `FeasibilityBanne
   gráfico apilado general y constancia = hechas ÷ (hechas + no hechas). Tocar un día cambia la marca.
 - El motor **no cuenta las sesiones saltadas** (✗) para la cuota semanal: al replanificar intenta
   recuperarlas en otro día (módulo 6 lo hará con propuesta aceptable/rechazable).
+
+## Propuestas (`domain/proposal.ts`, tabla `proposals` en IndexedDB v2)
+`Proposal` guarda motivo, cambios (para mostrar antes → después), bloques resultantes, los que
+desaparecen, eventos a crear/quitar y la huella del plan. Las crean la UI (Hoy → Reorganizar,
+calendario → cancelar compromiso) y, más adelante, el asistente (`origin: 'assistant'`): una
+sola vía para que nada cambie el calendario sin que el usuario lo vea.

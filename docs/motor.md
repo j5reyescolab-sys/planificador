@@ -31,6 +31,21 @@ conservar. Salida (`PlanResult`): bloques, tareas sin hueco, avisos y propuestas
    imprevistos (nunca P4). Si aun así no cabe → `unplaced` + propuesta ("pásala a la
    semana que viene…"). Las tareas vencidas avisan y se colocan cuanto antes.
 
-Replanificación (`state/usePlan.ts`): `generate()` borra lo planificado desde hoy salvo
-bloques hechos, saltados o bloqueados, que se conservan y cuentan para la cuota.
-Pendiente: equilibrar la semana moviendo carga de días llenos a ligeros (módulo 6).
+Primera generación (`state/usePlan.ts` → `generate()`): se aplica directa. Lo que no se toca
+(`domain/replan.ts` → `isKept`): bloques respondidos (✓/✗), fijados por el usuario o ya
+empezados. Las sesiones ✗ no cuentan para la cuota: se recuperan en otro día.
+
+## Reorganización con propuesta (`domain/replan.ts`, `state/useProposals.ts`)
+`buildProposal(base, plan actual, cambio)` recalcula desde ahora con el cambio y devuelve la
+**diferencia** (mover / añadir / quitar, `diffPlans`) sin escribir nada. El usuario acepta o
+rechaza; al aceptar se reemplaza el plan futuro y se puede deshacer. Si entre medias el plan
+cambia (otra pestaña, otra acción), la propuesta caduca (`baseHash`). Disparadores:
+- **He perdido X tiempo** y **compromiso inesperado** → se añade un evento y se recoloca lo
+  afectado (también los bloques fijados por el usuario que chocan).
+- **Cancelar compromiso** (en el calendario) → se libera el hueco y el motor lo aprovecha.
+- **Sesiones no hechas / tareas vencidas / día >90 % ocupado** (`reorgSignals`) → se sugiere
+  «Proponer cambios»; **Replanificar** → propuesta desde ahora (también redistribuye la semana
+  cuando está cargada: el motor reparte con penalización por carga).
+Si con el cambio los objetivos ya no caben: no hay propuesta, solo la explicación y ajustes.
+Pendiente: aplicar solas las propuestas pequeñas en modo flexible (necesita disparador
+automático) y editarlas antes de aceptar.

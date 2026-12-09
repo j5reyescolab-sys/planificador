@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { db } from '../data/db';
 import { blockRepo, eventRepo, taskRepo } from '../data/repos';
 import { movedBlock } from '../domain/calendar';
+import { isKept } from '../domain/replan';
 import { generateWeekPlan, type PlanResult } from '../domain/engine';
 import { addDaysISO, toISO, weekStartISO } from '../domain/time';
 import type { CalendarEvent, PlanBlock, Task } from '../domain/types';
@@ -30,9 +31,6 @@ const nowInfo = () => {
   const d = new Date();
   return { date: toISO(d), minute: d.getHours() * 60 + d.getMinutes() };
 };
-
-const isKept = (b: PlanBlock) =>
-  (b.source === 'goal' || b.source === 'task') && (b.locked || b.status !== 'planned');
 
 export const usePlan = create<PlanState>((set, get) => ({
   weekStart: weekStartISO(new Date()),
@@ -72,13 +70,13 @@ export const usePlan = create<PlanState>((set, get) => ({
     const { profile, fixed, goals, categories } = useProfile.getState();
     const { weekStart, blocks, tasks, events } = get();
     const now = nowInfo();
-    const keep = blocks.filter(isKept);
+    const keep = blocks.filter((b) => isKept(b, now));
     const result = generateWeekPlan({
       profile: profile!, fixed, goals, tasks, events, categories, weekStart, now, keep,
     });
     if (result.status === 'ok') {
       // Reemplaza lo planificado desde hoy, salvo lo conservado.
-      const drop = blocks.filter((b) => b.date >= now.date && !isKept(b)).map((b) => b.id);
+      const drop = blocks.filter((b) => b.date >= now.date && !isKept(b, now)).map((b) => b.id);
       await db.transaction('rw', db.planBlocks, async () => {
         await db.planBlocks.bulkDelete(drop);
         await blockRepo.putMany(result.blocks);

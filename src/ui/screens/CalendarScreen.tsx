@@ -3,6 +3,8 @@ import { DndContext, DragOverlay } from '@dnd-kit/core';
 import { useProfile } from '../../state/useProfile';
 import { usePlan } from '../../state/usePlan';
 import { addDaysISO, fromISO, toISO } from '../../domain/time';
+import { labelOf } from '../../domain/blockLabel';
+import type { PlanBlock } from '../../domain/types';
 import { monthGrid, todayISO, visibleHours, weekDates } from '../../domain/calendar';
 import { Segmented } from '../components/ui';
 import { TimeGrid } from './calendar/TimeGrid';
@@ -11,6 +13,8 @@ import { useCalendarDrag } from './calendar/useCalendarDrag';
 import { DayHeaders } from './calendar/DayHeaders';
 import { WeekGoals } from './calendar/WeekGoals';
 import { MonthView } from './calendar/MonthView';
+import { PendingProposal } from '../components/PendingProposal';
+import { useProposals } from '../../state/useProposals';
 import { BlockSheet } from './calendar/BlockSheet';
 
 type View = 'day' | 'week' | 'month';
@@ -41,6 +45,7 @@ export function CalendarScreen() {
   const [picked, setPicked] = useState<string | null>(null);
   const [toast, setToast] = useState('');
   const bodyRef = useRef<HTMLDivElement>(null);
+  const propose = useProposals((s) => s.propose);
   const hourPx = view === 'day' ? 56 : 38;
 
   const dates = useMemo(() => view === 'day' ? [anchor] : view === 'week' ? weekDates(anchor)
@@ -58,6 +63,7 @@ export function CalendarScreen() {
   if (!profile) return null;
 
   const ctx = { goals, tasks, fixed, events, categories };
+  const ctxLabel = (b: PlanBlock) => labelOf(b, ctx);
   const selected = blocks.find((b) => b.id === picked);
   const step = (dir: number) => {
     const d = fromISO(anchor);
@@ -69,6 +75,7 @@ export function CalendarScreen() {
 
   return (
     <div>
+      <PendingProposal />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <h1 className="flex-1 text-xl font-semibold">{title(view, anchor)}</h1>
         <button type="button" className={nav} aria-label="Anterior"
@@ -105,7 +112,12 @@ export function CalendarScreen() {
       {selected && (
         <BlockSheet b={selected} ctx={ctx} onClose={() => setPicked(null)}
           onStatus={(s) => void setStatus(selected.id, s)}
-          onRemove={() => { void removeBlock(selected.id); setPicked(null); }} />
+          onRemove={() => { void removeBlock(selected.id); setPicked(null); }}
+          onCancelEvent={() => {
+            setPicked(null);
+            void propose({ reason: `Cancelar «${ctxLabel(selected)}»`, origin: 'user',
+              removeEventIds: [selected.refId ?? ''] });
+          }} />
       )}
       {toast && (
         <div role="status" className="fixed inset-x-0 bottom-44 z-30 mx-auto w-fit rounded-full

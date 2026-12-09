@@ -1,8 +1,7 @@
 # Pendientes
 
-Hecho: módulos 1 (base, perfil), 2 (onboarding), 3 (motor + Hoy), 4 (calendario) 5 (tareas) y confirmaciones ✓/✗ + Progreso básico.
+Hecho: módulos 1 (base, perfil), 2 (onboarding), 3 (motor + Hoy), 4 (calendario) 5 (tareas) confirmaciones ✓/✗ + Progreso básico y 6 (reorganización con propuestas).
 
-- **6. Reorganización**: Proposal/Action, aceptar/rechazar, "he perdido X horas".
 - **7. Progreso (resto)**: horas por categoría (trabajo, proyectos, deporte, ocio, descanso),
   tareas completadas, evolución mensual, premios a la constancia. Ya hecho: ticks ✓/✗ por
   objetivo, gráfico semanal, racha y constancia (`/progreso`).
@@ -17,3 +16,7 @@ Hecho: módulos 1 (base, perfil), 2 (onboarding), 3 (motor + Hoy), 4 (calendario
 - Tareas: reprogramar automáticamente las vencidas (módulo 6).
 - Recordatorios: hoy solo con la app abierta. Con la PWA (módulo 9) se podría usar un service
   worker; los avisos con la app cerrada exigen push (servidor) → no es gratis/sin backend.
+- Reorganización: editar una propuesta antes de aceptar (quitar cambios sueltos) y aplicar
+  sola las pequeñas en modo flexible (mover <1 h dentro del día) con deshacer: hace falta un
+  disparador automático (lo traerá el asistente). Hoy toda propuesta pide confirmación.
+- Reorganización: el deshacer vive solo en la sesión (se pierde al recargar).

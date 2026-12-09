@@ -7,12 +7,16 @@ import { blockSpan, formatHours, toISO, toMin } from '../../domain/time';
 import { Button } from '../components/ui';
 import { PlanTimeline } from './today/PlanTimeline';
 import { PlanNotices } from './today/PlanNotices';
+import { ReorgPanel } from './today/ReorgPanel';
+import { PendingProposal } from '../components/PendingProposal';
+import { useProposals } from '../../state/useProposals';
 
 export function TodayScreen() {
   const { profile, fixed, goals, categories } = useProfile();
   const { blocks, tasks, events, last, load, generate, setStatus } = usePlan();
   const [busy, setBusy] = useState(false);
   const auto = useRef(false);
+  const propose = useProposals((s) => s.propose);
 
   const run = async () => { setBusy(true); await generate(); setBusy(false); };
   useEffect(() => {
@@ -56,9 +60,11 @@ export function TodayScreen() {
             style={{ width: `${Math.round((done / total) * 100)}%` }} />
         </div>
       )}
+      <PendingProposal />
       <PlanNotices result={last} />
       <div className="mb-5 flex items-center gap-3">
-        <Button onClick={() => void run()}>
+        <Button onClick={() => (mine.length
+          ? void propose({ reason: 'Replanificar desde ahora', origin: 'user' }) : void run())}>
           {busy ? 'Planificando…'
             : mine.length ? 'Replanificar desde ahora' : 'Planificar mi semana'}
         </Button>
@@ -68,6 +74,7 @@ export function TodayScreen() {
           </span>
         )}
       </div>
+      {mine.length > 0 && <ReorgPanel />}
       {mine.length > 0 ? (
         <PlanTimeline blocks={mine} ctx={ctx} wake={profile.wakeTime} sleep={profile.sleepTime}
           nextId={next?.id}

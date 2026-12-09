@@ -5,9 +5,9 @@ import type { PlanBlock } from '../../../domain/types';
 import { Button } from '../../components/ui';
 
 /** Detalle del bloque seleccionado con sus acciones. */
-export function BlockSheet({ b, ctx, onStatus, onRemove, onClose }: {
+export function BlockSheet({ b, ctx, onStatus, onRemove, onCancelEvent, onClose }: {
   b: PlanBlock; ctx: LabelCtx; onStatus: (s: PlanBlock['status']) => void;
-  onRemove: () => void; onClose: () => void;
+  onRemove: () => void; onCancelEvent: () => void; onClose: () => void;
 }) {
   const movable = isMovable(b);
   return (
@@ -36,6 +36,13 @@ export function BlockSheet({ b, ctx, onStatus, onRemove, onClose }: {
             {b.status === 'skipped' ? 'Recuperar' : 'Saltar'}
           </Button>
           <Button variant="danger" onClick={onRemove}>Quitar</Button>
+        </div>
+      ) : b.source === 'event' ? (
+        <div className="mt-3">
+          <Button variant="danger" onClick={onCancelEvent}>Cancelar compromiso</Button>
+          <p className="mt-2 text-[11px] text-stone-400">
+            Te propondré cómo aprovechar el hueco; tú decides.
+          </p>
         </div>
       ) : (
         <p className="mt-2 text-xs text-stone-500">

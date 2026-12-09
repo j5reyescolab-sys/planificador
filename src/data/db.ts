@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import type { Proposal } from '../domain/proposal';
 import type {
   CalendarEvent, Category, FixedSchedule, Goal, PlanBlock, Task, UserProfile,
 } from '../domain/types';
@@ -12,6 +13,7 @@ export class PlannerDB extends Dexie {
   tasks!: Table<Task, string>;
   events!: Table<CalendarEvent, string>;
   planBlocks!: Table<PlanBlock, string>;
+  proposals!: Table<Proposal, string>;
 
   constructor(name = 'planificador') {
     super(name);
@@ -24,6 +26,7 @@ export class PlannerDB extends Dexie {
       events: 'id, date',
       planBlocks: 'id, date, [date+start], refId',
     });
+    this.version(2).stores({ proposals: 'id, status, createdAt' });
   }
 }
 
