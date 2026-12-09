@@ -4,13 +4,15 @@ import { useProfile } from './state/useProfile';
 import { NavBar } from './ui/components/NavBar';
 import { TodayScreen } from './ui/screens/TodayScreen';
 import { ProfileScreen } from './ui/screens/ProfileScreen';
+import { OnboardingScreen } from './ui/screens/onboarding/OnboardingScreen';
 
 /** Rutas activas. Cada módulo nuevo añade aquí su pantalla y su entrada en NavBar. */
 export function App() {
-  const { ready, load } = useProfile();
+  const { ready, load, profile } = useProfile();
   useEffect(() => { void load(); }, [load]);
 
   if (!ready) return <div className="p-8 text-sm text-stone-400">Cargando…</div>;
+  if (!profile?.onboarded) return <OnboardingScreen />;
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
       <NavBar />

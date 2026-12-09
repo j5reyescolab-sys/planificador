@@ -24,3 +24,10 @@ Cada repo (`data/repos.ts`) valida con zod antes de escribir. Migraciones: `db.v
 Móvil: barra inferior. Ordenador: barra lateral. Rutas en `App.tsx` + `ui/components/NavBar`.
 Final: Hoy · Calendario · Tareas · Progreso · Perfil + botón de micrófono global.
 Solo se muestran las pantallas ya implementadas.
+
+## Onboarding (`ui/screens/onboarding/`)
+4 pasos sobre un borrador local (no se guarda hasta "Empezar"; "Saltar" guarda lo que haya):
+1. Nombre + perfil base (`domain/presets.ts`: estudiante, empleado, autónomo/creador, personal).
+2. Sueño, días de descanso, horarios fijos. 3. Objetivos + viabilidad. 4. Preferencias.
+Se muestra si `profile.onboarded` es falso; Perfil → "Repetir configuración inicial".
+Componentes reutilizados en Perfil: `FixedList`, `GoalEditor`, `FeasibilityBanner`.

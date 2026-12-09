@@ -4,8 +4,9 @@ Determinista y explicable (sin IA). Pasos:
 
 1. **Línea de tiempo disponible** — hecho: `domain/availability.ts` (sueño, fijos, trayectos
    ida+vuelta, comidas → minutos libres por día).
-2. **Viabilidad**: demanda (objetivos + tareas + descansos + margen) vs capacidad. Si no cabe,
-   no se genera: aviso + propuestas de ajuste.
+2. **Viabilidad** — hecho: `domain/feasibility.ts`. Demanda (objetivos + tareas + descansos + margen) vs capacidad. Si no cabe,
+   no se genera: aviso + propuestas de ajuste. También detecta sesiones que no caben enteras
+   en suficientes días. El onboarding no deja avanzar con una semana imposible.
 3. **Reservas**: descansos entre bloques, ocio, tiempo libre y `slackPercent` sin planificar.
 4. **Colocación por fases**: objetivos esenciales/protegidos → prioridad 1 → 2 (en horas de
    más energía) → 3 (antes de su fecha) → 4 (si sobra).
