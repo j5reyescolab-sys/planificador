@@ -22,3 +22,4 @@ estadísticas y asistente de voz. Datos locales (IndexedDB), sin servidor.
 | Motor de planificación | `docs/motor.md` |
 | Asistente de voz | `docs/asistente.md` |
 | Pendientes por módulo | `docs/roadmap.md` |
+| Publicar (GitHub Pages) | `docs/publicar.md` |
