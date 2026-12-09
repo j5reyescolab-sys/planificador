@@ -1,0 +1,49 @@
+import { blockSpan, formatHours } from '../../../domain/time';
+import { colorOf, labelOf, type LabelCtx } from '../../../domain/blockLabel';
+import { isMovable } from '../../../domain/calendar';
+import type { PlanBlock } from '../../../domain/types';
+import { Button } from '../../components/ui';
+
+/** Detalle del bloque seleccionado con sus acciones. */
+export function BlockSheet({ b, ctx, onStatus, onRemove, onClose }: {
+  b: PlanBlock; ctx: LabelCtx; onStatus: (s: PlanBlock['status']) => void;
+  onRemove: () => void; onClose: () => void;
+}) {
+  const movable = isMovable(b);
+  return (
+    <div className="fixed inset-x-2 bottom-20 z-20 mx-auto max-w-md rounded-2xl border
+      border-stone-200 bg-white p-4 shadow-xl md:bottom-6 dark:border-stone-700 dark:bg-stone-900">
+      <div className="flex items-start gap-3">
+        <span className="mt-1 h-3 w-3 rounded-full"
+          style={{ background: colorOf(b, ctx.categories) }} />
+        <div className="flex-1">
+          <div className="font-medium">{labelOf(b, ctx)}</div>
+          <div className="text-xs text-stone-500">
+            {b.date} · {b.start}–{b.end} · {formatHours(blockSpan(b))}
+            {b.locked && movable && ' · fijado por ti'}
+          </div>
+        </div>
+        <button type="button" aria-label="Cerrar" className="text-stone-400"
+          onClick={onClose}>✕</button>
+      </div>
+      {movable ? (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button onClick={() => onStatus(b.status === 'done' ? 'planned' : 'done')}>
+            {b.status === 'done' ? 'Deshacer hecho' : 'Marcar hecho'}
+          </Button>
+          <Button variant="ghost"
+            onClick={() => onStatus(b.status === 'skipped' ? 'planned' : 'skipped')}>
+            {b.status === 'skipped' ? 'Recuperar' : 'Saltar'}
+          </Button>
+          <Button variant="danger" onClick={onRemove}>Quitar</Button>
+        </div>
+      ) : (
+        <p className="mt-2 text-xs text-stone-500">
+          Es parte de tu rutina o un compromiso fijo. Cámbialo en Perfil.
+        </p>
+      )}
+      {movable && <p className="mt-2 text-[11px] text-stone-400">
+        Arrastra el bloque para moverlo a otra hora o día.</p>}
+    </div>
+  );
+}

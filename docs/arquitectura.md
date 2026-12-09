@@ -33,3 +33,13 @@ Solo se muestran las pantallas ya implementadas.
 2. Sueño, días de descanso, horarios fijos. 3. Objetivos + viabilidad. 4. Preferencias.
 Se muestra si `profile.onboarded` es falso; Perfil → "Repetir configuración inicial".
 Componentes reutilizados en Perfil: `FixedList`, `GoalEditor`, `FeasibilityBanner`.
+
+## Calendario (`ui/screens/CalendarScreen.tsx` + `calendar/`, lógica en `domain/calendar.ts`)
+- **Día / Semana**: `TimeGrid` (cuadrícula de despertar a acostarse, bloques por categoría,
+  línea de "ahora"). Cabeceras con planificado vs disponible por día (`DayHeaders`) y, en
+  semana, progreso de objetivos (`WeekGoals`). **Mes**: carga diaria, fechas límite ⚑ y eventos.
+- **Arrastrar** (dnd-kit; ratón o pulsación larga en táctil) solo bloques de objetivos/tareas,
+  con paso de 15 min y entre días. `canPlace` rechaza solapes y horas fuera de tu horario
+  despierto (aviso y el bloque vuelve). Un bloque movido queda **fijado** (`locked`): replanificar
+  no lo toca. Tocar un bloque abre acciones: hecho, saltar, quitar.
+- `usePlan.loadRange(from,to)` carga el rango visible; Hoy usa `load()` (semana actual).

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { db } from '../data/db';
 import { blockRepo, eventRepo, taskRepo } from '../data/repos';
+import { movedBlock } from '../domain/calendar';
 import { generateWeekPlan, type PlanResult } from '../domain/engine';
 import { addDaysISO, toISO, weekStartISO } from '../domain/time';
 import type { CalendarEvent, PlanBlock, Task } from '../domain/types';
@@ -13,7 +14,12 @@ interface PlanState {
   events: CalendarEvent[];
   /** Resultado de la última generación (avisos, propuestas de ajuste, pendientes). */
   last: PlanResult | null;
+  /** Rango de fechas cargado en `blocks`. */
+  range: { from: string; to: string };
   load: () => Promise<void>;
+  loadRange: (from: string, to: string) => Promise<void>;
+  moveBlock: (id: string, date: string, start: number) => Promise<void>;
+  removeBlock: (id: string) => Promise<void>;
   /** Replanifica desde ahora. Conserva lo hecho, saltado o bloqueado. Devuelve el resultado. */
   generate: () => Promise<PlanResult>;
   setStatus: (id: string, status: PlanBlock['status']) => Promise<void>;
@@ -33,14 +39,28 @@ export const usePlan = create<PlanState>((set, get) => ({
   tasks: [],
   events: [],
   last: null,
+  range: { from: '', to: '' },
   async load() {
     const weekStart = weekStartISO(new Date());
+    set({ weekStart });
+    await get().loadRange(weekStart, addDaysISO(weekStart, 6));
+  },
+  async loadRange(from, to) {
     const [blocks, tasks, events] = await Promise.all([
-      db.planBlocks.where('date').between(weekStart, addDaysISO(weekStart, 6), true, true)
-        .toArray(),
+      db.planBlocks.where('date').between(from, to, true, true).toArray(),
       taskRepo.all(), eventRepo.all(),
     ]);
-    set({ weekStart, blocks, tasks, events });
+    set({ blocks, tasks, events, range: { from, to } });
+  },
+  async moveBlock(id, date, start) {
+    const b = (await blockRepo.get(id));
+    if (!b) return;
+    await blockRepo.put(movedBlock(b, date, start));
+    await get().loadRange(get().range.from, get().range.to);
+  },
+  async removeBlock(id) {
+    await blockRepo.remove(id);
+    await get().loadRange(get().range.from, get().range.to);
   },
   async generate() {
     await get().load();
@@ -67,6 +87,6 @@ export const usePlan = create<PlanState>((set, get) => ({
     const b = get().blocks.find((x) => x.id === id);
     if (!b) return;
     await blockRepo.put({ ...b, status, locked: status !== 'planned' });
-    await get().load();
+    await get().loadRange(get().range.from, get().range.to);
   },
 }));
