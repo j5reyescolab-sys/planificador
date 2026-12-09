@@ -5,6 +5,7 @@ import { PreferencesSection } from './profile/PreferencesSection';
 import { FixedSection } from './profile/FixedSection';
 import { CategoriesSection } from './profile/CategoriesSection';
 import { CapacitySection } from './profile/CapacitySection';
+import { AppSection } from './profile/AppSection';
 import { RemindersSection } from './profile/RemindersSection';
 import { GoalsSection } from './profile/GoalsSection';
 
@@ -31,6 +32,7 @@ export function ProfileScreen() {
       <FixedSection />
       <PreferencesSection />
       <RemindersSection />
+      <AppSection />
       <CategoriesSection />
       <div className="flex gap-2">
         <Button variant="ghost" onClick={redo}>Repetir configuración inicial</Button>

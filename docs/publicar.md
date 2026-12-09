@@ -10,3 +10,10 @@ URL: `https://j5reyescolab-sys.github.io/planificador/`.
 
 Alternativa sin hacerlo público: Vercel o Netlify (gratis), importando el repo
 (build `npm run build`, carpeta `dist`).
+
+## PWA (módulo 9)
+`public/manifest.webmanifest` + iconos + `public/sw.js` (se registra solo en producción desde
+`main.tsx`). Páginas: red primero y copia guardada sin conexión; assets: copia primero y se
+refrescan. Instalar: botón en Perfil → «App y copia de seguridad» (Chrome/Android) o Compartir →
+«Añadir a pantalla de inicio» (iPhone). Copia de seguridad en JSON (`data/backup.ts`).
+Si cambias la estrategia de caché, sube `VERSION` en `sw.js`.
