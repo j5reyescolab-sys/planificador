@@ -1,51 +1,81 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useProfile } from '../../state/useProfile';
-import { dayCapacity } from '../../domain/availability';
-import { formatHours, toMin, weekdayOf } from '../../domain/time';
+import { usePlan } from '../../state/usePlan';
+import { weekCapacity } from '../../domain/availability';
+import { blockSpan, formatHours, toISO, toMin } from '../../domain/time';
+import { Button } from '../components/ui';
+import { PlanTimeline } from './today/PlanTimeline';
+import { PlanNotices } from './today/PlanNotices';
 
-interface Row { time: string; label: string; color?: string }
-
-/** Esqueleto del día a partir del perfil. El planning completo llega con el motor. */
 export function TodayScreen() {
-  const { profile, fixed, categories } = useProfile();
+  const { profile, fixed, goals, categories } = useProfile();
+  const { blocks, tasks, events, last, load, generate, setStatus } = usePlan();
+  const [busy, setBusy] = useState(false);
+  const auto = useRef(false);
+
+  const run = async () => { setBusy(true); await generate(); setBusy(false); };
+  useEffect(() => {
+    void load().then(() => {
+      const planned = usePlan.getState().blocks;
+      const empty = !planned.some((b) => b.source === 'goal' || b.source === 'task');
+      if (empty && goals.length && !auto.current) { auto.current = true; void run(); }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   if (!profile) return null;
-  const wd = weekdayOf(new Date());
-  const cap = dayCapacity(profile, fixed, wd);
-  const rows: Row[] = [
-    { time: profile.wakeTime, label: 'Despertar' },
-    ...profile.meals.map((m) => ({ time: m.start, label: m.name, color: '#d6d3d1' })),
-    ...fixed.filter((f) => f.days.includes(wd)).map((f) => ({
-      time: f.start, label: `${f.title} (hasta ${f.end})`,
-      color: categories.find((c) => c.id === f.categoryId)?.color,
-    })),
-    { time: profile.sleepTime, label: 'Dormir', color: '#9ca3af' },
-  ].sort((a, b) => toMin(a.time) - toMin(b.time));
+
+  const today = toISO(new Date());
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  const mine = blocks.filter((b) => b.date === today);
+  const work = mine.filter((b) => b.source === 'goal' || b.source === 'task');
+  const total = work.reduce((a, b) => a + blockSpan(b), 0);
+  const done = work.filter((b) => b.status === 'done').reduce((a, b) => a + blockSpan(b), 0);
+  const next = work.find((b) => b.status === 'planned' && toMin(b.start) >= nowMin);
+  const week = blocks.filter((b) => b.source === 'goal' || b.source === 'task')
+    .reduce((a, b) => a + blockSpan(b), 0);
+  const weekFree = weekCapacity(profile, fixed).reduce((a, d) => a + d.free, 0);
   const date = new Date().toLocaleDateString('es-ES',
     { weekday: 'long', day: 'numeric', month: 'long' });
+  const ctx = { goals, tasks, fixed, events, categories };
 
   return (
     <div>
-      <p className="text-sm capitalize text-stone-500">{date}</p>
+      <p className="text-sm text-stone-500">{date[0].toUpperCase() + date.slice(1)}</p>
       <h1 className="mb-1 text-2xl font-semibold">
         Hola{profile.name ? `, ${profile.name}` : ''}
       </h1>
-      <p className="mb-6 text-sm text-stone-500">
-        Hoy tienes {formatHours(cap.free)} libres
-        {cap.isRestDay ? ' y es tu día de descanso.' : '.'}
+      <p className="mb-4 text-sm text-stone-500">
+        {total > 0 ? `${formatHours(done)} hechas de ${formatHours(total)} planificadas hoy.`
+          : 'Hoy no hay nada planificado.'}
+        {profile.restDays.includes((new Date().getDay() + 6) % 7) && ' Es tu día de descanso.'}
       </p>
-      <ol className="relative space-y-3 border-l border-stone-200 pl-5 dark:border-stone-800">
-        {rows.map((r, i) => (
-          <li key={i} className="relative">
-            <span className="absolute -left-[26px] top-1 h-3 w-3 rounded-full ring-4
-              ring-stone-50 dark:ring-stone-950" style={{ background: r.color ?? '#a8a29e' }} />
-            <span className="mr-3 font-mono text-xs text-stone-400">{r.time}</span>
-            <span className="text-sm">{r.label}</span>
-          </li>
-        ))}
-      </ol>
-      {fixed.length === 0 && (
-        <p className="mt-6 text-sm text-stone-500">
-          Añade tu trabajo o clases en <Link className="underline" to="/perfil">Perfil</Link>.
+      {total > 0 && (
+        <div className="mb-4 h-1.5 rounded-full bg-stone-200 dark:bg-stone-800">
+          <div className="h-full rounded-full bg-emerald-500 transition-all"
+            style={{ width: `${Math.round((done / total) * 100)}%` }} />
+        </div>
+      )}
+      <PlanNotices result={last} />
+      <div className="mb-5 flex items-center gap-3">
+        <Button onClick={() => void run()}>
+          {busy ? 'Planificando…'
+            : mine.length ? 'Replanificar desde ahora' : 'Planificar mi semana'}
+        </Button>
+        {week > 0 && (
+          <span className="text-xs text-stone-500">
+            Semana: {formatHours(week)} planificadas de {formatHours(weekFree)} libres
+          </span>
+        )}
+      </div>
+      {mine.length > 0 ? (
+        <PlanTimeline blocks={mine} ctx={ctx} wake={profile.wakeTime} sleep={profile.sleepTime}
+          nextId={next?.id}
+          onToggle={(b) => void setStatus(b.id, b.status === 'done' ? 'planned' : 'done')} />
+      ) : goals.length === 0 && (
+        <p className="text-sm text-stone-500">
+          Añade objetivos en <Link className="underline" to="/perfil">Perfil</Link> para que
+          pueda planificar tu día.
         </p>
       )}
     </div>

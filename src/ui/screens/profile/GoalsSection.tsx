@@ -8,7 +8,7 @@ import { FeasibilityBanner } from '../../components/FeasibilityBanner';
 export function GoalsSection() {
   const { profile, fixed, goals, categories, saveGoal, removeGoal } = useProfile();
   if (!profile) return null;
-  const f = checkFeasibility(profile, weekCapacity(profile, fixed), goals);
+  const f = checkFeasibility(profile, weekCapacity(profile, fixed), goals, categories);
   return (
     <Section title="Objetivos" hint="Cuánto tiempo quieres dedicar a cada cosa.">
       <FeasibilityBanner f={f} goals={goals} />

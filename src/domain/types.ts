@@ -21,7 +21,9 @@ export const Category = z.object({
   archived: z.boolean().default(false),
 });
 
-export const Meal = z.object({ name: z.string(), start: HHMM, durationMin: z.number().int().min(5) });
+export const Meal = z.object({
+  name: z.string(), start: HHMM, durationMin: z.number().int().min(5),
+});
 
 export const UserProfile = z.object({
   id: z.literal('me'),
@@ -103,7 +105,9 @@ export const PlanBlock = z.object({
   date: ISODate,
   start: HHMM,
   end: HHMM,
-  source: z.enum(['goal', 'task', 'event', 'fixed', 'break', 'meal', 'sleep', 'free']),
+  source: z.enum([
+    'goal', 'task', 'event', 'fixed', 'break', 'commute', 'meal', 'sleep', 'free',
+  ]),
   refId: z.string().optional(),
   categoryId: z.string().optional(),
   locked: z.boolean().default(false),
@@ -111,6 +115,7 @@ export const PlanBlock = z.object({
   actualMin: z.number().int().min(0).optional(),
 });
 
+export type Meal = z.infer<typeof Meal>;
 export type Category = z.infer<typeof Category>;
 export type CategoryKind = z.infer<typeof CategoryKind>;
 export type UserProfile = z.infer<typeof UserProfile>;

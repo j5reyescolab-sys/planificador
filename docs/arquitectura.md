@@ -15,6 +15,8 @@ Vitest (+ fake-indexeddb). Futuras: dnd-kit (arrastrar), Recharts (gráficos).
 
 ## Modelo de datos (`src/domain/types.ts`)
 UserProfile (id `me`), Category, FixedSchedule, Goal, Task, CalendarEvent, PlanBlock.
+PlanBlock también guarda los fijos, comidas y trayectos de cada día (calendario sin
+recalcular). Plan: `data` → `usePlan` (generar/guardar/marcar hecho) → pantalla Hoy.
 Pendiente de añadir con su módulo: Proposal/Action (reorganización), DailyLog (estadísticas),
 ConversationTurn (asistente). Días de la semana: 0 = lunes. Horas `HH:MM`.
 

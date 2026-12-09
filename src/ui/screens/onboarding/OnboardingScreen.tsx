@@ -19,7 +19,7 @@ export function OnboardingScreen() {
     profile: store.profile!, fixed: store.fixed, goals: store.goals,
   }));
   const feasibility = checkFeasibility(
-    draft.profile, weekCapacity(draft.profile, draft.fixed), draft.goals,
+    draft.profile, weekCapacity(draft.profile, draft.fixed), draft.goals, store.categories,
   );
   const blocked = step === 2 && !feasibility.ok;
   const last = step === TITLES.length - 1;

@@ -1,4 +1,5 @@
 import type { FixedSchedule, UserProfile } from './types';
+import { mealSpan } from './meals';
 import { awakeMin, spanMin, toMin } from './time';
 
 export interface DayCapacity {
@@ -32,15 +33,24 @@ export function dayCapacity(
 ): DayCapacity {
   const awake = awakeMin(profile.wakeTime, profile.sleepTime);
   const today = fixed.filter((f) => f.days.includes(weekday));
-  const fixedIv = today.map((f): [number, number] => {
+  const fixedIv: Array<[number, number]> = [];
+  const commuteIv: Array<[number, number]> = [];
+  for (const f of today) {
     const s = toMin(f.start);
-    return [s, s + spanMin(f.start, f.end)];
-  });
+    const e = s + spanMin(f.start, f.end);
+    fixedIv.push([s, e]);
+    if (f.commuteMin) commuteIv.push([s - f.commuteMin, s], [e, e + f.commuteMin]);
+  }
+  const mealIv: Array<[number, number]> = [];
+  for (const m of profile.meals) {
+    const span = mealSpan(m, fixedIv, commuteIv);
+    if (span) mealIv.push(span);
+  }
   const fixedM = coveredMin(fixedIv);
-  // Ida y vuelta por cada compromiso fijo con desplazamiento.
-  const commute = today.reduce((a, f) => a + f.commuteMin * 2, 0);
-  const meals = profile.meals.reduce((a, m) => a + m.durationMin, 0);
-  const free = Math.max(0, awake - fixedM - commute - meals);
+  const commute = coveredMin([...fixedIv, ...commuteIv]) - fixedM;
+  const all = coveredMin([...fixedIv, ...commuteIv, ...mealIv]);
+  const meals = all - fixedM - commute;
+  const free = Math.max(0, awake - all);
   return {
     weekday, awake, fixed: fixedM, commute, meals, free,
     isRestDay: profile.restDays.includes(weekday),

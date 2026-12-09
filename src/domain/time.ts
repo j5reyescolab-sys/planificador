@@ -40,3 +40,29 @@ export function formatHours(min: number): string {
   if (!h) return `${m} min`;
   return m ? `${h} h ${m} min` : `${h} h`;
 }
+
+const pad = (n: number) => String(n).padStart(2, '0');
+export const ceil15 = (min: number) => Math.ceil(min / 15) * 15;
+
+export function toISO(d: Date): string {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+export function fromISO(iso: string): Date {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+export function addDaysISO(iso: string, n: number): string {
+  const d = fromISO(iso);
+  d.setDate(d.getDate() + n);
+  return toISO(d);
+}
+/** Lunes de la semana de `d`, en ISO. */
+export function weekStartISO(d: Date): string {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() - weekdayOf(x));
+  return toISO(x);
+}
+/** Minutos que ocupa un bloque (admite el fin a las 00:00). */
+export function blockSpan(b: { start: string; end: string }): number {
+  return spanMin(b.start, b.end);
+}
