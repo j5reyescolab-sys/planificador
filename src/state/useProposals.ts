@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { db } from '../data/db';
-import { blockRepo, eventRepo, proposalRepo, taskRepo } from '../data/repos';
+import { blockRepo, eventRepo, limitRepo, proposalRepo, taskRepo } from '../data/repos';
 import type { Proposal } from '../domain/proposal';
 import { buildProposal, hashBlocks, type ReplanSpec } from '../domain/replan';
 import { toISO } from '../domain/time';
@@ -11,7 +11,7 @@ import { useProfile } from './useProfile';
 export interface Notice { tone: 'info' | 'warn'; text: string; suggestions: string[] }
 interface Undo {
   restoreBlocks: PlanBlock[]; deleteBlockIds: string[];
-  restoreEvents: CalendarEvent[]; deleteEventIds: string[];
+  restoreEvents: CalendarEvent[]; deleteEventIds: string[]; deleteLimitIds: string[];
 }
 
 interface State {
@@ -42,12 +42,13 @@ export const useProposals = create<State>((set, get) => ({
   async propose(spec) {
     await usePlan.getState().load();
     const { profile, fixed, goals, categories } = useProfile.getState();
-    const [tasks, events] = await Promise.all([taskRepo.all(), eventRepo.all()]);
+    const [tasks, events, limits] = await Promise.all([taskRepo.all(), eventRepo.all(),
+      limitRepo.all()]);
     const { weekStart, blocks } = usePlan.getState();
     const d = new Date();
     const now = { date: toISO(d), minute: d.getHours() * 60 + d.getMinutes() };
     const out = buildProposal(
-      { profile: profile!, fixed, goals, tasks, events, categories, weekStart, now },
+      { profile: profile!, fixed, goals, tasks, events, limits, categories, weekStart, now },
       blocks, spec, { goals, tasks, fixed, events: [...events, ...(spec.addEvents ?? [])],
         categories });
     if (!out.ok) {
@@ -55,7 +56,8 @@ export const useProposals = create<State>((set, get) => ({
         text: 'Con este cambio tu semana ya no cabe. No toco nada; te propongo ajustar:' } });
     }
     const p = out.proposal;
-    if (!p.changes.length && !p.addEvents.length && !p.removeEventIds.length) {
+    if (!p.changes.length && !p.addEvents.length && !p.removeEventIds.length
+      && !p.addLimits.length) {
       return set({ pending: null, notice: { tone: 'info', suggestions: [],
         text: 'Tu plan ya está bien: no hace falta mover nada.' } });
     }
@@ -74,17 +76,19 @@ export const useProposals = create<State>((set, get) => ({
     }
     const goneEvents = (await db.events.bulkGet(p.removeEventIds))
       .filter((e): e is CalendarEvent => !!e);
-    await db.transaction('rw', db.planBlocks, db.events, db.proposals, async () => {
+    await db.transaction('rw', db.planBlocks, db.events, db.proposals, db.limits, async () => {
       await db.planBlocks.bulkDelete(p.removed.map((b) => b.id));
       await blockRepo.putMany(p.blocks);
       await db.events.bulkDelete(p.removeEventIds);
       await eventRepo.putMany(p.addEvents);
+      await limitRepo.putMany(p.addLimits);
       await proposalRepo.put({ ...p, status: 'accepted' });
     });
     await reload();
     set({ pending: null, notice: null, applied: {
       restoreBlocks: p.removed, deleteBlockIds: p.blocks.map((b) => b.id),
-      restoreEvents: goneEvents, deleteEventIds: p.addEvents.map((e) => e.id) } });
+      restoreEvents: goneEvents, deleteEventIds: p.addEvents.map((e) => e.id),
+      deleteLimitIds: p.addLimits.map((l) => l.id) } });
   },
   async reject() {
     const p = get().pending;
@@ -94,7 +98,8 @@ export const useProposals = create<State>((set, get) => ({
   async undo() {
     const u = get().applied;
     if (!u) return;
-    await db.transaction('rw', db.planBlocks, db.events, async () => {
+    await db.transaction('rw', db.planBlocks, db.events, db.limits, async () => {
+      await db.limits.bulkDelete(u.deleteLimitIds);
       await db.planBlocks.bulkDelete(u.deleteBlockIds);
       await blockRepo.putMany(u.restoreBlocks);
       await db.events.bulkDelete(u.deleteEventIds);

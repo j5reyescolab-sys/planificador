@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { db } from '../data/db';
-import { blockRepo, eventRepo, taskRepo } from '../data/repos';
+import { limitRepo, blockRepo, eventRepo, taskRepo } from '../data/repos';
 import { movedBlock } from '../domain/calendar';
 import { isKept } from '../domain/replan';
 import { generateWeekPlan, type PlanResult } from '../domain/engine';
@@ -71,8 +71,9 @@ export const usePlan = create<PlanState>((set, get) => ({
     const { weekStart, blocks, tasks, events } = get();
     const now = nowInfo();
     const keep = blocks.filter((b) => isKept(b, now));
+    const limits = await limitRepo.all();
     const result = generateWeekPlan({
-      profile: profile!, fixed, goals, tasks, events, categories, weekStart, now, keep,
+      profile: profile!, fixed, goals, tasks, events, limits, categories, weekStart, now, keep,
     });
     if (result.status === 'ok') {
       // Reemplaza lo planificado desde hoy, salvo lo conservado.

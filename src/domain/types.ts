@@ -89,6 +89,8 @@ export const Task = z.object({
   recurrence: Recurrence.optional(),
   status: z.enum(['pending', 'in_progress', 'done']),
   splittable: z.boolean().default(true),
+  /** No colocarla antes de esta fecha (p. ej. «pásalo al viernes»). */
+  notBefore: ISODate.optional(),
   createdAt: z.string(),
   doneAt: z.string().optional(),
 });
@@ -100,6 +102,14 @@ export const CalendarEvent = z.object({
   date: ISODate,
   start: HHMM,
   end: HHMM,
+});
+
+/** Límite de un día concreto: lo que exige concentración no puede acabar después de `time`. */
+export const DayLimit = z.object({
+  id: z.string(),
+  date: ISODate,
+  kind: z.literal('focusEnd'),
+  time: HHMM,
 });
 
 export const PlanBlock = z.object({
@@ -128,3 +138,4 @@ export type Recurrence = z.infer<typeof Recurrence>;
 export type Task = z.infer<typeof Task>;
 export type CalendarEvent = z.infer<typeof CalendarEvent>;
 export type PlanBlock = z.infer<typeof PlanBlock>;
+export type DayLimit = z.infer<typeof DayLimit>;

@@ -21,6 +21,8 @@ export interface DayState {
   budget: number;
   used: number;
   focusMin: number;
+  /** Hora (min) a la que debe acabar lo que exige concentración, si hay límite ese día. */
+  focusEnd?: number;
 }
 
 export function gapsOf(window: Iv, busy: Iv[]): Iv[] {
@@ -49,7 +51,7 @@ export function mkBlock(
 
 /** Paso 1 del motor: por cada día, bloques fijos y huecos libres. */
 export function buildDays(input: EngineInput): DayState[] {
-  const { profile: p, fixed, events, keep, weekStart, now } = input;
+  const { profile: p, fixed, events, keep, weekStart, now, limits = [] } = input;
   const wake = toMin(p.wakeTime);
   const sl = toMin(p.sleepTime);
   // Si te acuestas pasada la medianoche, el día acaba a las 24:00.
@@ -93,10 +95,14 @@ export function buildDays(input: EngineInput): DayState[] {
     for (const k of keep.filter((x) => x.date === date)) {
       busy.push([toMin(k.start), endOf(k)]);
     }
+    const ends = limits.filter((l) => l.date === date && l.kind === 'focusEnd')
+      .map((l) => toMin(l.time));
+    const focusEnd = ends.length ? Math.min(...ends) : undefined;
     const free = gapMin(gapsOf(window, busy));
     days.push({
       date, weekday: i, index: days.length, isRest: p.restDays.includes(i), window, busy,
       blocks, free, budget: Math.floor(free * (1 - p.slackPercent / 100)), used: 0, focusMin: 0,
+      focusEnd,
     });
   }
   return days;

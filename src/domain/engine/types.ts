@@ -1,6 +1,6 @@
 import type { Feasibility } from '../feasibility';
 import type {
-  CalendarEvent, Category, FixedSchedule, Goal, PlanBlock, Task, UserProfile,
+  CalendarEvent, Category, DayLimit, FixedSchedule, Goal, PlanBlock, Task, UserProfile,
 } from '../types';
 
 export interface EngineInput {
@@ -9,6 +9,8 @@ export interface EngineInput {
   goals: Goal[];
   tasks: Task[];
   events: CalendarEvent[];
+  /** Límites por día (p. ej. terminar de trabajar antes de las 18:00). */
+  limits?: DayLimit[];
   categories: Category[];
   /** Lunes de la semana a planificar (ISO). */
   weekStart: string;
@@ -50,7 +52,8 @@ export interface Job {
   window: 'morning' | 'afternoon' | 'evening' | 'any';
   /** Cuánto pesa colocarlo pronto (0 = indiferente). */
   urgency: number;
-  /** Último día (índice en la lista de días) en que puede ir. */
+  /** Primer y último día (índice en la lista de días) en que puede ir. */
+  minIdx: number;
   maxIdx: number;
   /** Puede usar parte del margen para imprevistos (imprescindible, protegido o prioridad 1). */
   relaxedCap: boolean;

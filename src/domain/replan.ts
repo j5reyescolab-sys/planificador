@@ -3,7 +3,7 @@ import { newId } from './ids';
 import { labelOf, type LabelCtx } from './blockLabel';
 import type { Change, Proposal } from './proposal';
 import { blockSpan, toMin } from './time';
-import type { CalendarEvent, PlanBlock } from './types';
+import type { CalendarEvent, DayLimit, PlanBlock } from './types';
 
 const isWork = (b: PlanBlock) => b.source === 'goal' || b.source === 'task';
 const endOf = (b: PlanBlock) => toMin(b.start) + blockSpan(b);
@@ -64,6 +64,7 @@ export interface ReplanSpec {
   origin: Proposal['origin'];
   addEvents?: CalendarEvent[];
   removeEventIds?: string[];
+  addLimits?: DayLimit[];
 }
 
 export type ReplanOutcome =
@@ -85,7 +86,8 @@ export function buildProposal(
   // Un bloque fijado por el usuario que choca con un compromiso nuevo se vuelve a colocar.
   const keep = current.filter((b) => isKept(b, base.now)
     && !(b.status === 'planned' && b.locked && !started(b) && added.some((e) => overlaps(b, e))));
-  const result = generateWeekPlan({ ...base, events, keep });
+  const limits = [...(base.limits ?? []), ...(spec.addLimits ?? [])];
+  const result = generateWeekPlan({ ...base, events, limits, keep });
   if (result.status !== 'ok') return { ok: false, result };
 
   const keepIds = new Set(keep.map((b) => b.id));
@@ -97,7 +99,7 @@ export function buildProposal(
     proposal: {
       id: newId('prop'), createdAt: new Date().toISOString(), origin: spec.origin,
       reason: spec.reason, status: 'pending', changes, removed, blocks: result.blocks,
-      addEvents: added, removeEventIds: [...gone],
+      addEvents: added, removeEventIds: [...gone], addLimits: spec.addLimits ?? [],
       unplaced: result.unplaced.map((u) => `«${u.title}»: ${u.reason}.`),
       warnings: result.warnings, baseHash: hashBlocks(removed),
     },

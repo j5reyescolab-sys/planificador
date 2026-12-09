@@ -25,6 +25,7 @@ function bestSlot(day: DayState, len: number, job: Job, ctx: Ctx, cap: number) {
     for (let s = ceil15(a); s + len <= b; s += 15) {
       const tail = Math.min(brk, b - (s + len));
       if (day.used + len + tail > cap) continue;
+      if (job.style === 'focus' && day.focusEnd !== undefined && s + len > day.focusEnd) continue;
       // Pegar las actividades a los bordes del hueco evita fragmentar el día.
       const edge = s === ceil15(a) || s + len === b ? 0.7 : 0;
       const score = slotScore(day, s, len, job, ctx.profile.chronotype) + edge;
@@ -63,7 +64,7 @@ export function placeJob(days: DayState[], job: Job, ctx: Ctx): boolean {
   const mine = ctx.goalDates.get(job.refId) ?? new Set<string>();
   let best: { day: DayState; slots: Slot[]; score: number } | null = null;
   for (const day of days) {
-    if (day.index > job.maxIdx || (day.isRest && !job.restOk)) continue;
+    if (day.index < job.minIdx || day.index > job.maxIdx || (day.isRest && !job.restOk)) continue;
     if (job.kind === 'goal' && mine.has(day.date)) continue;
     const r = planOnDay(day, job, ctx);
     if (!r) continue;

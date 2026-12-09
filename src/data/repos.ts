@@ -1,5 +1,5 @@
 import {
-  CalendarEvent, Category, FixedSchedule, Goal, PlanBlock, Task, UserProfile,
+  CalendarEvent, Category, DayLimit, FixedSchedule, Goal, PlanBlock, Task, UserProfile,
 } from '../domain/types';
 import { Proposal } from '../domain/proposal';
 import { defaultCategories, defaultProfile } from '../domain/defaults';
@@ -13,6 +13,7 @@ export const goalRepo = makeRepo(() => db.goals, Goal);
 export const taskRepo = makeRepo(() => db.tasks, Task);
 export const eventRepo = makeRepo(() => db.events, CalendarEvent);
 export const blockRepo = makeRepo(() => db.planBlocks, PlanBlock);
+export const limitRepo = makeRepo(() => db.limits, DayLimit);
 export const proposalRepo = makeRepo(() => db.proposals, Proposal);
 
 /** Crea perfil y categorías por defecto la primera vez. Idempotente. */

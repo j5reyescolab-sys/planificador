@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CalendarEvent, ISODate, PlanBlock } from './types';
+import { CalendarEvent, DayLimit, ISODate, PlanBlock } from './types';
 
 const Slot = z.object({ date: ISODate, start: z.string(), end: z.string() });
 
@@ -27,6 +27,7 @@ export const Proposal = z.object({
   blocks: z.array(PlanBlock),
   addEvents: z.array(CalendarEvent),
   removeEventIds: z.array(z.string()),
+  addLimits: z.array(DayLimit).default([]),
   unplaced: z.array(z.string()),
   warnings: z.array(z.string()),
   /** Huella del plan en el momento de calcularla: si cambia, la propuesta caduca. */

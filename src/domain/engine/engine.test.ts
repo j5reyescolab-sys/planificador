@@ -140,4 +140,18 @@ describe('motor de planificación', () => {
     const b = generateWeekPlan(i);
     expect(strip(a.blocks)).toEqual(strip(b.blocks));
   });
+
+  it('respeta el límite de fin de trabajo y notBefore', () => {
+    const date = '2026-12-08';
+    const limits = [{ id: 'l1', date, kind: 'focusEnd' as const, time: '15:00' }];
+    const i = input('freelancer', { limits, tasks: [task('a', { durationMin: 120 })] });
+    const r = generateWeekPlan(i);
+    const focus = r.blocks.filter((b) => b.date === date && b.source === 'task');
+    focus.forEach((b) => expect(toMin(b.start) + blockSpan(b)).toBeLessThanOrEqual(900));
+    const nb = generateWeekPlan(input('freelancer', {
+      tasks: [task('b', { notBefore: '2026-12-10' })] }));
+    const placed = nb.blocks.filter((b) => b.source === 'task');
+    expect(placed.length).toBeGreaterThan(0);
+    placed.forEach((b) => expect(b.date >= '2026-12-10').toBe(true));
+  });
 });

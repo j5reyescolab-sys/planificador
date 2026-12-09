@@ -30,7 +30,7 @@ export function goalJob(g: Goal, p: UserProfile, cats: Category[], days: DayStat
   return {
     kind: 'goal', refId: g.id, title: g.title, categoryId: g.categoryId, style,
     chunks: chunkify(g.minutesPerSession, BLOCK_MAX[p.blockStyle], canSplit(style)),
-    window: g.preferredWindow, urgency: 0, maxIdx: days.length - 1,
+    window: g.preferredWindow, urgency: 0, minIdx: 0, maxIdx: days.length - 1,
     relaxedCap: g.essential || g.protected, lowPriority: false, restOk: style !== 'focus',
   };
 }
@@ -39,6 +39,8 @@ export function taskJob(t: Task, p: UserProfile, cats: Category[], days: DayStat
   const style = styleOf(t.categoryId, cats);
   let maxIdx = days.length - 1;
   let overdue = false;
+  const first = t.notBefore ? days.findIndex((d) => d.date >= t.notBefore!) : 0;
+  const minIdx = first < 0 ? days.length : first;
   if (t.deadline) {
     const idx = days.filter((d) => d.date <= t.deadline!).length - 1;
     overdue = idx < 0;
@@ -48,7 +50,7 @@ export function taskJob(t: Task, p: UserProfile, cats: Category[], days: DayStat
   return {
     kind: 'task', refId: t.id, title: t.title, categoryId: t.categoryId, style,
     chunks: chunkify(t.durationMin, BLOCK_MAX[p.blockStyle], t.splittable && canSplit(style)),
-    window: 'any', urgency, maxIdx, relaxedCap: t.priority === 1, lowPriority: t.priority === 4,
+    window: 'any', urgency, minIdx, maxIdx, relaxedCap: t.priority === 1, lowPriority: t.priority === 4,
     restOk: style !== 'focus' || t.priority === 1,
   };
 }
