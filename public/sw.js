@@ -1,6 +1,6 @@
 /* Service worker: la app funciona sin conexión. Todo vive en el dispositivo (IndexedDB);
  * aquí solo se guardan los archivos de la app. Sube VERSION para forzar una actualización. */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `planificador-${VERSION}`;
 
 self.addEventListener('install', (e) => {
@@ -44,9 +44,12 @@ async function openApp(hash) {
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const d = e.notification.data || {};
-  const answer = e.action === 'done' || e.action === 'skipped';
-  const ids = (d.ids || []).join(',');
-  const hash = answer && (ids || d.test)
-    ? `#/confirmar?s=${e.action}&ids=${ids}${d.test ? '&test=1' : ''}` : '#/hoy';
+  const test = d.test ? '&test=1' : '';
+  let hash = '#/hoy';
+  if ((e.action === 'start' || e.action === 'snooze') && (d.startId || d.test)) {
+    hash = `#/confirmar?s=${e.action}&ids=${d.startId || ''}${test}`;
+  } else if ((e.action === 'done' || e.action === 'skipped') && ((d.ids || []).length || d.test)) {
+    hash = `#/confirmar?s=${e.action}&ids=${(d.ids || []).join(',')}${test}`;
+  }
   e.waitUntil(openApp(hash));
 });

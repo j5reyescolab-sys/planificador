@@ -26,12 +26,19 @@ export function RemindersSection() {
           disabled={!supported} onChange={(e) => void toggle(e.target.checked)} />
       </Field>
       {profile.reminders && (
-        <Button variant="ghost" onClick={async () => {
-          const ok = await showReminder({ title: '¿Has hecho «Aviso de prueba»?', test: true,
-            body: 'Pulsa ✓ Hecho o ✗ No hecho para comprobar que funciona', tag: 'test' });
-          setNote(ok ? 'Aviso enviado: míralo en tus notificaciones y pulsa un botón.'
-            : 'No he podido enviar el aviso. Revisa los permisos del navegador.');
-        }}>Enviar aviso de prueba</Button>
+        <div className="flex flex-wrap gap-2">
+          {(['start', 'end'] as const).map((kind) => (
+            <Button key={kind} variant="ghost" onClick={async () => {
+              const ok = await showReminder(kind === 'start'
+                ? { title: '¿Estás preparado para «Aviso de prueba»?', test: 'start', tag: 'test-s',
+                  body: 'Empieza ahora. Pulsa ▶ Empiezo o ⏰ 15 min más tarde' }
+                : { title: '¿Has hecho «Aviso de prueba»?', test: 'end', tag: 'test-e',
+                  body: 'Pulsa ✓ Hecho o ✗ No hecho' });
+              setNote(ok ? 'Aviso enviado: míralo en tus notificaciones y pulsa un botón.'
+                : 'No he podido enviar el aviso. Revisa los permisos del navegador.');
+            }}>{kind === 'start' ? 'Probar aviso de inicio' : 'Probar aviso de final'}</Button>
+          ))}
+        </div>
       )}
       {note && <p className="text-xs text-stone-500">{note}</p>}
       <p className="text-xs text-stone-500">

@@ -43,7 +43,8 @@ export function useCheckins() {
     setCtx(c);
     if (!remind) return;
     for (const b of startingSoon(blocks, now)) {
-      notify({ title: `Toca: ${labelOf(b, c)}`, body: `${b.start}–${b.end}`, tag: `start-${b.id}` });
+      notify({ title: `¿Estás preparado para «${labelOf(b, c)}»?`, startId: b.id,
+        body: `Empieza a las ${b.start} (hasta las ${b.end})`, tag: `start-${b.id}` });
     }
     for (const g of pending.filter((x) => x.date === now.date)) {
       notify({ title: `¿Has hecho «${labelOf(g.first, c)}»?`, ids: g.ids,
