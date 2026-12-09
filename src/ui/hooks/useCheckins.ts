@@ -4,16 +4,16 @@ import { dueCheckins, startingSoon, type CheckinGroup } from '../../domain/check
 import { labelOf, type LabelCtx } from '../../domain/blockLabel';
 import { addDaysISO, toISO } from '../../domain/time';
 import type { PlanBlock } from '../../domain/types';
+import { showReminder, type Reminder } from '../../notify';
 import { usePlan } from '../../state/usePlan';
 import { useProfile } from '../../state/useProfile';
 
 const notified = new Set<string>();
 
-function notify(title: string, body: string, tag: string) {
-  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-  if (notified.has(tag)) return;
-  notified.add(tag);
-  try { new Notification(title, { body, tag }); } catch { /* sin soporte */ }
+function notify(r: Reminder) {
+  if (notified.has(r.tag)) return;
+  notified.add(r.tag);
+  void showReminder(r);
 }
 
 /**
@@ -43,11 +43,11 @@ export function useCheckins() {
     setCtx(c);
     if (!remind) return;
     for (const b of startingSoon(blocks, now)) {
-      notify(`Toca: ${labelOf(b, c)}`, `${b.start}–${b.end}`, `start-${b.id}`);
+      notify({ title: `Toca: ${labelOf(b, c)}`, body: `${b.start}–${b.end}`, tag: `start-${b.id}` });
     }
     for (const g of pending.filter((x) => x.date === now.date)) {
-      notify(`¿Has hecho «${labelOf(g.first, c)}»?`, 'Ábrela y márcalo con ✓ o ✗',
-        `end-${g.key}`);
+      notify({ title: `¿Has hecho «${labelOf(g.first, c)}»?`, ids: g.ids,
+        body: 'Responde aquí mismo: ✓ Hecho o ✗ No hecho', tag: `end-${g.key}` });
     }
   }, [ready, remind, goals, fixed, categories]);
 

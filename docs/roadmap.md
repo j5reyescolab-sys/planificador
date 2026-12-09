@@ -15,7 +15,7 @@ Hecho: módulos 1 (base, perfil), 2 (onboarding), 3 (motor + Hoy), 4 (calendario
 - Calendario: crear/editar eventos puntuales y bloques a mano; redimensionar bloques; mover
   entre días arrastrando también en el móvil con scroll (revisar en dispositivo real).
 - Tareas: reprogramar automáticamente las vencidas (módulo 6).
-- Recordatorios: hoy solo con la app abierta. Con la PWA (módulo 9) se podría usar un service
+- Recordatorios: hoy solo con la app abierta (los botones ✓/✗ del aviso se probaron con un simulacro: verificar en móvil real). Con la PWA (módulo 9) se podría usar un service
   worker; los avisos con la app cerrada exigen push (servidor) → no es gratis/sin backend.
 - Reorganización: editar una propuesta antes de aceptar (quitar cambios sueltos) y aplicar
   sola las pequeñas en modo flexible (mover <1 h dentro del día) con deshacer: hace falta un

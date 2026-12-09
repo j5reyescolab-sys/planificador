@@ -1,6 +1,6 @@
 /* Service worker: la app funciona sin conexión. Todo vive en el dispositivo (IndexedDB);
  * aquí solo se guardan los archivos de la app. Sube VERSION para forzar una actualización. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `planificador-${VERSION}`;
 
 self.addEventListener('install', (e) => {
@@ -29,4 +29,24 @@ self.addEventListener('fetch', (e) => {
     if (page) return (await fresh) ?? hit ?? Response.error();
     return hit ?? (await fresh) ?? Response.error();
   })());
+});
+
+// Botones de las notificaciones: ✓ Hecho / ✗ No hecho abren la app que apunta la respuesta.
+async function openApp(hash) {
+  const url = new URL(`./${hash}`, self.registration.scope).href;
+  const all = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+  for (const c of all) {
+    if ('focus' in c) { await c.focus(); if ('navigate' in c) return c.navigate(url); }
+  }
+  return clients.openWindow(url);
+}
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const d = e.notification.data || {};
+  const answer = e.action === 'done' || e.action === 'skipped';
+  const ids = (d.ids || []).join(',');
+  const hash = answer && (ids || d.test)
+    ? `#/confirmar?s=${e.action}&ids=${ids}${d.test ? '&test=1' : ''}` : '#/hoy';
+  e.waitUntil(openApp(hash));
 });

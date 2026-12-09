@@ -8,6 +8,7 @@ import { TodayScreen } from './ui/screens/TodayScreen';
 import { ProgressScreen } from './ui/screens/ProgressScreen';
 import { TasksScreen } from './ui/screens/TasksScreen';
 import { CalendarScreen } from './ui/screens/CalendarScreen';
+import { ConfirmScreen } from './ui/screens/ConfirmScreen';
 import { ProfileScreen } from './ui/screens/ProfileScreen';
 import { OnboardingScreen } from './ui/screens/onboarding/OnboardingScreen';
 
@@ -27,6 +28,7 @@ export function App() {
           <Route path="/progreso" element={<ProgressScreen />} />
           <Route path="/tareas" element={<TasksScreen />} />
           <Route path="/calendario" element={<CalendarScreen />} />
+          <Route path="/confirmar" element={<ConfirmScreen />} />
           <Route path="/perfil" element={<ProfileScreen />} />
           <Route path="*" element={<Navigate to="/hoy" replace />} />
         </Routes>

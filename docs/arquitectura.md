@@ -91,3 +91,5 @@ la rutina del perfil no cambia. Onboarding y Perfil comparten `MealsEditor`.
 **Editar cualquier bloque** (`components/BlockEditor`, `usePlan.editBlock`): botón «Editar» en cada tarjeta de Hoy y «Editar hora» en la hoja del calendario → día, hora y duración. Valida con `canPlace` (horario despierto, sin pisar nada); queda fijado (`locked`).
 
 **¿Por qué este plan?** (`domain/explain.ts`, `today/WhyPlan`): por objetivo, razones calculadas con los bloques reales (días, concentración, espaciado, cronotipo, «no mover») y consejos con «Aplicar este formato» (mismas horas semanales, otro reparto: sesiones <45 min → más largas, >4 h → partir, 1 sola sesión → 2). Avisa de días con ≥3 temas de concentración.
+
+**Avisos con respuesta** (`notify.ts`, `public/sw.js`, `ui/screens/ConfirmScreen`): los avisos salen por el service worker con botones ✓ Hecho / ✗ No hecho; el botón abre `#/confirmar?s=…&ids=…`, que apunta la respuesta. Perfil → «Enviar aviso de prueba» lo valida. Siguen limitados a cuando el navegador/app está en marcha (sin servidor push).
