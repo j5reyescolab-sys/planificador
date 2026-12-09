@@ -5,6 +5,26 @@ import type { PlanBlock } from '../../../domain/types';
 const MINOR = 'border-transparent py-0.5 text-xs text-stone-400';
 const CARD = 'border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900/60';
 
+/** ✓ verde = lo hice · ✗ rojo = no lo hice. Pulsar otra vez lo deja sin responder. */
+function MarkButtons({ b, label, onMark }: {
+  b: PlanBlock; label: string; onMark: (b: PlanBlock, s: PlanBlock['status']) => void;
+}) {
+  const btn = (on: boolean, color: string) => `h-7 w-7 rounded-full border text-sm font-bold
+    transition ${on ? `${color} border-transparent text-white`
+      : 'border-stone-300 text-stone-400'}`;
+  const toggle = (s: 'done' | 'skipped') => onMark(b, b.status === s ? 'planned' : s);
+  return (
+    <span className="flex gap-1">
+      <button type="button" className={btn(b.status === 'done', 'bg-green-600')}
+        aria-label={`Hecho: ${label}`} aria-pressed={b.status === 'done'}
+        onClick={() => toggle('done')}>✓</button>
+      <button type="button" className={btn(b.status === 'skipped', 'bg-red-600')}
+        aria-label={`No hecho: ${label}`} aria-pressed={b.status === 'skipped'}
+        onClick={() => toggle('skipped')}>✗</button>
+    </span>
+  );
+}
+
 interface Row { key: string; block?: PlanBlock; freeMin?: number; start: string; end: string }
 
 /** Intercala los huecos sin planificar entre los bloques del día. */
@@ -29,9 +49,9 @@ function rowsOf(blocks: PlanBlock[], wake: string, sleep: string): Row[] {
   return rows;
 }
 
-export function PlanTimeline({ blocks, ctx, wake, sleep, nextId, onToggle }: {
+export function PlanTimeline({ blocks, ctx, wake, sleep, nextId, onMark }: {
   blocks: PlanBlock[]; ctx: LabelCtx; wake: string; sleep: string; nextId?: string;
-  onToggle: (b: PlanBlock) => void;
+  onMark: (b: PlanBlock, status: PlanBlock['status']) => void;
 }) {
   return (
     <ol className="relative space-y-1.5 border-l border-stone-200 pl-5 dark:border-stone-800">
@@ -47,6 +67,7 @@ export function PlanTimeline({ blocks, ctx, wake, sleep, nextId, onToggle }: {
         const b = r.block;
         const actionable = b.source === 'goal' || b.source === 'task';
         const done = b.status === 'done';
+        const missed = b.status === 'skipped';
         const minor = b.source === 'break' || b.source === 'commute';
         return (
           <li key={r.key} className={`relative rounded-xl border px-3 py-2 ${minor ? MINOR : CARD}
@@ -56,12 +77,8 @@ export function PlanTimeline({ blocks, ctx, wake, sleep, nextId, onToggle }: {
                 style={{ background: colorOf(b, ctx.categories) }} />
             )}
             <div className="flex items-center gap-3 pl-1">
-              {actionable && (
-                <input type="checkbox" className="h-4 w-4 accent-stone-800" checked={done}
-                  aria-label={`Marcar ${labelOf(b, ctx)} como hecho`}
-                  onChange={() => onToggle(b)} />
-              )}
-              <div className={`flex-1 ${done ? 'line-through opacity-50' : ''}`}>
+              {actionable && <MarkButtons b={b} label={labelOf(b, ctx)} onMark={onMark} />}
+              <div className={`flex-1 ${done || missed ? 'line-through opacity-50' : ''}`}>
                 <div className={minor ? '' : 'text-sm font-medium'}>{labelOf(b, ctx)}</div>
                 {!minor && (
                   <div className="text-xs text-stone-500">

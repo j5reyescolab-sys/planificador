@@ -41,5 +41,6 @@ export function defaultProfile(): UserProfile {
     ],
     restDays: [6],
     onboarded: false,
+    reminders: false,
   };
 }

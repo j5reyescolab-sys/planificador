@@ -54,3 +54,17 @@ Componentes reutilizados en Perfil: `FixedList`, `GoalEditor`, `FeasibilityBanne
   futuros se liberan. Eliminar borra también sus bloques.
 - **Al calendario**: «Encajar en mi semana» llama al motor; o se arrastra la tarea desde la
   bandeja del calendario (`calendar/TaskInbox`) a una hora → bloque fijado (`locked`).
+
+## Confirmaciones y progreso (`domain/progress.ts`, `domain/checkin.ts`, `ui/screens/progress/`)
+- Cada bloque de objetivo/tarea tiene estado: `planned` · `done` ✓ (verde) · `skipped` ✗ (rojo).
+  En Hoy cada bloque lleva botones ✓/✗ (pulsar otra vez lo deja sin responder).
+- **Pregunta «¿lo has hecho?»** (`CheckinBanner` + `useCheckins`, cada 30 s): cuando termina una
+  actividad (o el último trozo de una sesión partida) y nadie ha respondido; una pregunta por
+  actividad y día. Incluye lo pendiente de los últimos 7 días. «Luego» la pospone.
+- **Recordatorios** (Perfil → Recordatorios, opt-in): aviso del navegador al empezar («Toca: …»)
+  y al terminar. Solo funcionan con la app abierta. Sin permiso, todo ocurre dentro de la app.
+- **Progreso** (`/progreso`): por objetivo, fila de la semana (✓ verde, ✗ rojo, ? sin confirmar,
+  discontinua = por venir), meta, racha de semanas cumplidas y barras de las últimas 8 semanas;
+  gráfico apilado general y constancia = hechas ÷ (hechas + no hechas). Tocar un día cambia la marca.
+- El motor **no cuenta las sesiones saltadas** (✗) para la cuota semanal: al replanificar intenta
+  recuperarlas en otro día (módulo 6 lo hará con propuesta aceptable/rechazable).

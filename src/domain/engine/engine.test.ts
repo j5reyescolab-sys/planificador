@@ -8,7 +8,9 @@ import type { EngineInput } from './types';
 const MON = '2026-12-07';
 const cats = defaultCategories();
 
-function input(persona: 'employee' | 'freelancer' | 'student' | 'custom', over: Partial<EngineInput> = {}) {
+type Persona = 'employee' | 'freelancer' | 'student' | 'custom';
+
+function input(persona: Persona, over: Partial<EngineInput> = {}) {
   const b = buildFromPreset(defaultProfile(), persona);
   return {
     ...b, tasks: [], events: [], categories: cats, weekStart: MON,
@@ -93,7 +95,8 @@ describe('motor de planificación', () => {
   it('las tareas hechas no se planifican y las vencidas avisan', () => {
     const r = generateWeekPlan(input('employee', {
       now: { date: '2026-12-09', minute: 600 },
-      tasks: [task('hecha', { status: 'done' }), task('vieja', { priority: 3, deadline: '2026-12-01' })],
+      tasks: [task('hecha', { status: 'done' }),
+        task('vieja', { priority: 3, deadline: '2026-12-01' })],
     }));
     expect(r.blocks.some((b) => b.refId === 'hecha')).toBe(false);
     expect(r.warnings.join(' ')).toContain('vieja');
@@ -101,7 +104,8 @@ describe('motor de planificación', () => {
   });
 
   it('a mitad de semana no coloca nada en el pasado', () => {
-    const r = generateWeekPlan(input('freelancer', { now: { date: '2026-12-09', minute: 14 * 60 + 7 } }));
+    const now = { date: '2026-12-09', minute: 14 * 60 + 7 };
+    const r = generateWeekPlan(input('freelancer', { now }));
     expect(r.blocks.every((b) => b.date >= '2026-12-09')).toBe(true);
     const today = planned(r.blocks).filter((b) => b.date === '2026-12-09');
     today.forEach((b) => expect(toMin(b.start)).toBeGreaterThanOrEqual(14 * 60 + 15));
@@ -115,6 +119,17 @@ describe('motor de planificación', () => {
     const r = generateWeekPlan({ ...i, keep: [done] });
     const dates = new Set(r.blocks.filter((b) => b.refId === sport.id).map((b) => b.date));
     expect(dates.size).toBe(sport.sessionsPerWeek - 1);
+    expect(dates.has(MON)).toBe(false);
+  });
+
+  it('una sesión saltada no cuenta: el motor intenta recuperarla otro día', () => {
+    const i = input('employee');
+    const sport = i.goals.find((g) => g.title === 'Entrenar')!;
+    const skipped: PlanBlock = { id: 's', date: MON, start: '18:00', end: '19:00',
+      source: 'goal', refId: sport.id, locked: true, status: 'skipped' };
+    const r = generateWeekPlan({ ...i, keep: [skipped] });
+    const dates = new Set(r.blocks.filter((b) => b.refId === sport.id).map((b) => b.date));
+    expect(dates.size).toBe(sport.sessionsPerWeek);
     expect(dates.has(MON)).toBe(false);
   });
 

@@ -40,6 +40,8 @@ export const UserProfile = z.object({
   meals: z.array(Meal),
   restDays: z.array(Weekday),
   onboarded: z.boolean(),
+  /** Avisos del navegador (solo con la app abierta) cuando toca o termina algo. */
+  reminders: z.boolean().default(false),
 });
 
 export const FixedSchedule = z.object({

@@ -71,7 +71,7 @@ export function TodayScreen() {
       {mine.length > 0 ? (
         <PlanTimeline blocks={mine} ctx={ctx} wake={profile.wakeTime} sleep={profile.sleepTime}
           nextId={next?.id}
-          onToggle={(b) => void setStatus(b.id, b.status === 'done' ? 'planned' : 'done')} />
+          onMark={(b, s) => void setStatus(b.id, s)} />
       ) : goals.length === 0 && (
         <p className="text-sm text-stone-500">
           Añade objetivos en <Link className="underline" to="/perfil">Perfil</Link> para que

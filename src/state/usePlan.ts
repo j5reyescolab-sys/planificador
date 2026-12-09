@@ -89,7 +89,7 @@ export const usePlan = create<PlanState>((set, get) => ({
     return result;
   },
   async setStatus(id, status) {
-    const b = get().blocks.find((x) => x.id === id);
+    const b = await blockRepo.get(id);
     if (!b) return;
     await blockRepo.put({ ...b, status, locked: status !== 'planned' });
     await get().loadRange(get().range.from, get().range.to);

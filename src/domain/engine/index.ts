@@ -66,9 +66,15 @@ export function generateWeekPlan(input: EngineInput): PlanResult {
   for (const b of keep.filter((x) => x.source === 'goal' && x.refId)) {
     goalDates.set(b.refId!, (goalDates.get(b.refId!) ?? new Set()).add(b.date));
   }
+  // Solo las sesiones hechas cuentan para la cuota: una saltada hay que recuperarla.
+  const doneDates = new Map<string, Set<string>>();
+  for (const b of keep.filter((x) => x.source === 'goal' && x.refId
+    && (x.status === 'done' || x.status === 'partial'))) {
+    doneDates.set(b.refId!, (doneDates.get(b.refId!) ?? new Set()).add(b.date));
+  }
   // A mitad de semana solo se pide la parte proporcional de la cuota semanal.
   const remaining = goals.filter((g) => g.active).map((g) => {
-    const done = goalDates.get(g.id)?.size ?? 0;
+    const done = doneDates.get(g.id)?.size ?? 0;
     const scaled = Math.ceil((g.sessionsPerWeek * days.length) / 7);
     const left = Math.min(g.sessionsPerWeek - done, scaled, days.length);
     return { ...g, sessionsPerWeek: Math.max(0, left) };
