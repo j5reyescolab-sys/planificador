@@ -74,3 +74,6 @@ Componentes reutilizados en Perfil: `FixedList`, `GoalEditor`, `FeasibilityBanne
 desaparecen, eventos a crear/quitar y la huella del plan. Las crean la UI (Hoy → Reorganizar,
 calendario → cancelar compromiso) y, más adelante, el asistente (`origin: 'assistant'`): una
 sola vía para que nada cambie el calendario sin que el usuario lo vea.
+
+## Asistente (`src/assistant/`, `state/useAssistant.ts`, `ui/assistant/`)
+Ver `docs/asistente.md`. Capas: nlu → dialog → Effect → run (stores) → propuesta.

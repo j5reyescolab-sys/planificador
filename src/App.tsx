@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useProfile } from './state/useProfile';
+import { AssistantButton } from './ui/assistant/AssistantButton';
 import { CheckinBanner } from './ui/components/CheckinBanner';
 import { NavBar } from './ui/components/NavBar';
 import { TodayScreen } from './ui/screens/TodayScreen';
@@ -31,6 +32,7 @@ export function App() {
         </Routes>
       </main>
       <CheckinBanner />
+      <AssistantButton />
     </div>
   );
 }
