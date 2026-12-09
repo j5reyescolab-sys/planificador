@@ -87,3 +87,5 @@ línea del día (tarjetas para objetivos/tareas/compromisos; comidas, trayectos 
 discretos; huecos libres ≥ 30 min). **Cambiar hora** de una comida (en Hoy o tocando la comida en
 el calendario) crea una propuesta con un `DayLimit{kind:'mealAt', meal, time}`: solo ese día;
 la rutina del perfil no cambia. Onboarding y Perfil comparten `MealsEditor`.
+
+**Editar cualquier bloque** (`components/BlockEditor`, `usePlan.editBlock`): botón «Editar» en cada tarjeta de Hoy y «Editar hora» en la hoja del calendario → día, hora y duración. Valida con `canPlace` (horario despierto, sin pisar nada); queda fijado (`locked`).

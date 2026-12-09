@@ -1,10 +1,10 @@
 import { create } from 'zustand';
 import { db } from '../data/db';
 import { limitRepo, blockRepo, eventRepo, taskRepo } from '../data/repos';
-import { movedBlock } from '../domain/calendar';
+import { canPlace, movedBlock } from '../domain/calendar';
 import { isKept } from '../domain/replan';
 import { generateWeekPlan, type PlanResult } from '../domain/engine';
-import { addDaysISO, toISO, weekStartISO } from '../domain/time';
+import { addDaysISO, toHHMM, toISO, toMin, weekStartISO } from '../domain/time';
 import type { CalendarEvent, PlanBlock, Task } from '../domain/types';
 import { useProfile } from './useProfile';
 
@@ -21,6 +21,9 @@ interface PlanState {
   loadRange: (from: string, to: string) => Promise<void>;
   moveBlock: (id: string, date: string, start: number) => Promise<void>;
   addBlock: (b: PlanBlock) => Promise<void>;
+  /** Cambia día, hora y duración de un bloque. Devuelve el motivo si no cabe, o null. */
+  editBlock: (id: string, to: { date: string; start: string; durationMin: number })
+    => Promise<string | null>;
   removeBlock: (id: string) => Promise<void>;
   /** Replanifica desde ahora. Conserva lo hecho, saltado o bloqueado. Devuelve el resultado. */
   generate: () => Promise<PlanResult>;
@@ -56,6 +59,19 @@ export const usePlan = create<PlanState>((set, get) => ({
     if (!b) return;
     await blockRepo.put(movedBlock(b, date, start));
     await get().loadRange(get().range.from, get().range.to);
+  },
+  async editBlock(id, to) {
+    const b = await blockRepo.get(id);
+    const profile = useProfile.getState().profile;
+    if (!b || !profile) return 'No encuentro ese bloque.';
+    const start = toMin(to.start);
+    const edited = { ...b, date: to.date, start: to.start, end: toHHMM(start + to.durationMin) };
+    const day = await db.planBlocks.where('date').equals(to.date).toArray();
+    const check = canPlace(day, edited, to.date, start, profile);
+    if (!check.ok) return check.reason;
+    await blockRepo.put({ ...edited, locked: true });
+    await get().loadRange(get().range.from, get().range.to);
+    return null;
   },
   async addBlock(b) {
     await blockRepo.put(b);

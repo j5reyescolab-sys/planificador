@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { blockSpan, formatHours } from '../../../domain/time';
 import { colorOf, labelOf, type LabelCtx } from '../../../domain/blockLabel';
 import { isMovable } from '../../../domain/calendar';
 import type { PlanBlock } from '../../../domain/types';
 import { Button } from '../../components/ui';
+import { BlockEditor } from '../../components/BlockEditor';
 import { MealTimeEditor } from '../../components/MealTimeEditor';
 
 /** Detalle del bloque seleccionado con sus acciones. */
@@ -11,6 +13,7 @@ export function BlockSheet({ b, ctx, onStatus, onRemove, onCancelEvent, onClose 
   onRemove: () => void; onCancelEvent: () => void; onClose: () => void;
 }) {
   const movable = isMovable(b);
+  const [editing, setEditing] = useState(false);
   return (
     <div className="fixed inset-x-2 bottom-20 z-20 mx-auto max-w-md rounded-2xl border
       border-stone-200 bg-white p-4 shadow-xl md:bottom-6 dark:border-stone-700 dark:bg-stone-900">
@@ -36,9 +39,13 @@ export function BlockSheet({ b, ctx, onStatus, onRemove, onCancelEvent, onClose 
             onClick={() => onStatus(b.status === 'skipped' ? 'planned' : 'skipped')}>
             {b.status === 'skipped' ? 'Recuperar' : 'Saltar'}
           </Button>
+          <Button variant="ghost" onClick={() => setEditing(!editing)}>Editar hora</Button>
           <Button variant="danger" onClick={onRemove}>Quitar</Button>
         </div>
-      ) : b.source === 'event' ? (
+      ) : null}
+      {movable ? (editing && (
+        <BlockEditor b={b} onDone={() => { setEditing(false); onClose(); }} />
+      )) : b.source === 'event' ? (
         <div className="mt-3">
           <Button variant="danger" onClick={onCancelEvent}>Cancelar compromiso</Button>
           <p className="mt-2 text-[11px] text-stone-400">

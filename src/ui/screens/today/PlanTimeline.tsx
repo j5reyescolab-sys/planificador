@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { blockSpan, formatHours, toHHMM, toMin } from '../../../domain/time';
 import { colorOf, labelOf, type LabelCtx } from '../../../domain/blockLabel';
 import type { PlanBlock } from '../../../domain/types';
+import { BlockEditor } from '../../components/BlockEditor';
 import { MealTimeEditor } from '../../components/MealTimeEditor';
 import { MarkButtons } from './MarkButtons';
 
@@ -99,7 +100,15 @@ export function PlanTimeline({ blocks, ctx, wake, sleep, nextId, onMark }: {
                 {b.id === nextId && (
                   <span className="text-[10px] uppercase text-stone-500">Siguiente</span>
                 )}
+                {actionable && (
+                  <button type="button" aria-label={`Editar ${label}`}
+                    className="text-xs text-stone-400 underline"
+                    onClick={() => setEditing(editing === b.id ? null : b.id)}>Editar</button>
+                )}
               </div>
+              {editing === b.id && actionable && (
+                <BlockEditor b={b} onDone={() => setEditing(null)} />
+              )}
             </div>
           </li>
         );
