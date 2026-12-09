@@ -28,8 +28,10 @@ export function FeasibilityBanner({ f, goals }: { f: Feasibility; goals: Goal[] 
           imprevistos y los descansos).</p>
       )}
       {f.focusBalance < 0 && (
-        <p>Trabajo, estudio y proyectos piden {formatHours(f.focusDemand)} y solo tienes
-          {' '}{formatHours(f.focusUsable)} fuera de tus días de descanso.</p>
+        <p>Trabajo, estudio y proyectos piden {formatHours(f.focusDemand)} <b>a la semana</b> y
+          {' '}solo tienes {formatHours(f.focusUsable)} semanales libres para ellos (sin contar tus
+          horarios fijos, comidas, sueño, margen para imprevistos y días de descanso). Te faltan
+          {' '}<b>{formatHours(-f.focusBalance)}</b>: reduce días u horas de esos objetivos.</p>
       )}
       {f.issues.map((i) => (
         <p key={i.goalId}>«{nameOf(i.goalId)}» solo cabe entero en {i.daysThatFit} días.
