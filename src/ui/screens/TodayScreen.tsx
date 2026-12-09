@@ -11,6 +11,7 @@ import { WhyPlan } from './today/WhyPlan';
 import { ReorgPanel } from './today/ReorgPanel';
 import { PendingProposal } from '../components/PendingProposal';
 import { useProposals } from '../../state/useProposals';
+import { useAssistant } from '../../state/useAssistant';
 
 export function TodayScreen() {
   const { profile, fixed, goals, categories } = useProfile();
@@ -18,6 +19,7 @@ export function TodayScreen() {
   const [busy, setBusy] = useState(false);
   const auto = useRef(false);
   const propose = useProposals((s) => s.propose);
+  const startWeek = useAssistant((s) => s.startWeek);
 
   const run = async () => { setBusy(true); await generate(); setBusy(false); };
   useEffect(() => {
@@ -79,6 +81,7 @@ export function TodayScreen() {
           {busy ? 'Planificando…'
             : mine.length ? 'Replanificar' : 'Planificar mi semana'}
         </Button>
+        <Button variant="ghost" onClick={startWeek}>Contar mi semana</Button>
         {week > 0 && (
           <span className="text-xs text-stone-500">
             Semana: {formatHours(week)} de {formatHours(weekFree)} libres

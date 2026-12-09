@@ -52,6 +52,16 @@ export async function execute(e: Effect): Promise<string[]> {
       await replan(`Evento: ${ev.title}`, { addEvents: [ev] });
       return [];
     }
+    case 'createEvents': {
+      const mk = (x: (typeof e.events)[number]) => ({ id: newId('ev'), title: x.title,
+        categoryId: catOf(categories, x.kind), date: x.date, start: x.start, end: x.end });
+      const monday = weekStartISO(new Date());
+      const inWeek = e.events.filter((x) => x.date >= monday && x.date < addDaysISO(monday, 7));
+      const later = e.events.filter((x) => !inWeek.includes(x));
+      if (later.length) await eventRepo.putMany(later.map(mk));
+      if (inWeek.length) await replan('Mi semana', { addEvents: inWeek.map(mk) });
+      return [];
+    }
     case 'createGoal':
       await saveGoal({ id: newId('goal'), title: e.title, categoryId: catOf(categories, e.kind),
         minutesPerSession: e.minutes, sessionsPerWeek: e.perWeek, preferredWindow: 'any',

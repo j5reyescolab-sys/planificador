@@ -20,6 +20,7 @@ export interface EventDraft { title: string; date: string; start: string; end: s
 export type Effect =
   | { type: 'createTasks'; drafts: Draft[]; limits: Omit<DayLimit, 'id'>[] }
   | { type: 'createEvent'; event: EventDraft }
+  | { type: 'createEvents'; events: EventDraft[] }
   | { type: 'createGoal'; title: string; kind: CategoryKind; minutes: number; perWeek: number;
     protected: boolean }
   | { type: 'goalTime'; goalId: string; perWeek: number; protectOthers: boolean }
@@ -48,6 +49,8 @@ export type Pending =
   | { kind: 'confirm'; effect: Effect; yes: string }
   | { kind: 'pick'; options: Array<{ label: string; effect: Effect }> }
   | { kind: 'eventTime'; title: string; date: string; ekind: CategoryKind }
+  | { kind: 'weekMissing'; ready: EventDraft[]; missing: Array<{ title: string; date: string;
+    kind: CategoryKind }> }
   | { kind: 'goalDetails'; title: string; ekind: CategoryKind; perWeek: number };
 
 export interface Context {

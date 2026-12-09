@@ -36,3 +36,13 @@ Código (`src/assistant/`):
 - Motor ampliado: `DayLimit` (focusEnd, tabla `limits`) y `Task.notBefore`.
 Confirmaciones: crear tareas → tarjeta editable; borrar y crear objetivos → «¿sí/no?»;
 consultas y marcar hecho → directo.
+
+## Contar la semana (horario irregular)
+Botón «Contar mi semana» en Hoy (o decirlo): «Esta semana tengo dentista el jueves y trabajo el
+viernes de 9 a 15 y el sábado viaje todo el día». `nlu/week.ts` saca varios compromisos (días,
+rangos «de jueves a viernes», listas, «todos los días», «todo el día»); si falta una hora la
+pregunta. Los de esta semana → una propuesta que recoloca todo; los de «la semana que viene» se
+guardan y entran al planificar esa semana.
+Si no cabe todo, `domain/relax.ts` recorta sesiones de lo flexible (nunca lo imprescindible ni
+«no mover») solo para esa semana y lo explica en la propuesta; si ni lo imprescindible cabe, no
+toca nada y dice por qué.

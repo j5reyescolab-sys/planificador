@@ -1,5 +1,6 @@
 import { takeDate } from '../../domain/nlp/dates';
 import { Cutter, fold } from '../../domain/nlp/fold';
+import { isWeekTalk } from './week';
 
 export type Intent =
   | { t: 'yes' } | { t: 'no' } | { t: 'help' }
@@ -15,6 +16,7 @@ export type Intent =
   | { t: 'remove'; about: string }
   | { t: 'reorganize'; lostMin?: number }
   | { t: 'event'; text: string }
+  | { t: 'week'; text: string }
   | { t: 'create' };
 
 const WORDS: Record<string, number> = { una: 1, un: 1, dos: 2, tres: 3, cuatro: 4 };
@@ -50,6 +52,7 @@ export function understand(text: string, today: string): Intent {
     protect: /sin quitarme|sin tocar/.test(f) };
   if (has(/\b(\d+|una|dos|tres|cuatro|cinco|seis|siete)\s+veces (por|a la|cada|al) (semana|mes)\b/))
     return { t: 'newGoal', text };
+  if (isWeekTalk(text) && !has(/\b(que tengo|que hay)\b/)) return { t: 'week', text };
   if (has(/\b(pasa|pasalo|pasala|mueve|muevelo|muevela|cambia|cambialo|aplaza\w*|retrasa\w*)\b/)
     && !has(/\ba las\b/)) return { t: 'reschedule', date: date(), about: f };
   if (has(/\b(anade|suma|ponle|dale|necesito)\b.*\b(otra hora|\d+ (horas?|min\w*)|media hora|mas)\b/)

@@ -6,6 +6,7 @@ import { matchBy } from './nlu/match';
 import { takeClock } from './nlu/clock';
 import { agenda, dayName, freeSlots, goalStatus, slotsText, stats } from './queries';
 import { complete, extend, remove, reschedule } from './reply/modify';
+import { week, weekAnswer } from './reply/week';
 import { create, event, eventReply, goalConfirm, moreTime, newGoal, protectedMsg } from './reply/plan';
 import type { Context, Effect, Pending, Reply } from './types';
 import type { World } from './world';
@@ -37,6 +38,7 @@ function fromPending(p: Pending, text: string, w: World): Reply | null {
       || matchBy(text, p.options.map((o) => ({ title: o.label, o })))[0]?.o;
     return opt ? { text: 'Hecho.', effect: opt.effect, pending: null } : null;
   }
+  if (p.kind === 'weekMissing') return weekAnswer(text, p.ready, p.missing, w);
   if (p.kind === 'eventTime') {
     const clock = takeClock(new Cutter(text.startsWith('a las') ? text : `a las ${text}`));
     if (clock?.start === undefined) return null;
@@ -78,6 +80,7 @@ export function reply(text: string, w: World, ctx: Context): Reply {
     case 'remove': return remove(i.about, w, ctx);
     case 'reorganize': return { text: 'Recalculo tu semana desde ahora y te enseño los cambios.',
       effect: { type: 'reorganize', lostMin: i.lostMin } };
+    case 'week': return week(i.text, w);
     case 'event': return event(text, w, ctx);
     default: return create(text, w, ctx);
   }

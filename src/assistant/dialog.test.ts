@@ -66,4 +66,12 @@ describe('asistente: conversación', () => {
     expect(b2.text).toContain('libre');
     expect(c.effect).toEqual({ type: 'reorganize', lostMin: 120 });
   });
+  it('cuenta la semana: pregunta la hora que falta y recoloca todo', () => {
+    const [a, b2] = talk(world(), 'Esta semana tengo dentista el jueves y trabajo el viernes de 9 a 15',
+      'a las cinco');
+    expect(a.text).toContain('¿A qué hora es «Dentista»');
+    expect(b2.effect).toMatchObject({ type: 'createEvents' });
+    const evs = (b2.effect as { events: Array<{ title: string; start: string }> }).events;
+    expect(evs.map((e) => `${e.title} ${e.start}`).sort()).toEqual(['Dentista 17:00', 'Trabajo 09:00']);
+  });
 });

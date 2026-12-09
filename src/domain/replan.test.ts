@@ -97,11 +97,11 @@ describe('reorganización', () => {
       .toBe(true);
   });
 
-  it('si los objetivos no caben, no hay propuesta y se devuelve la explicación', () => {
+  it('si lo imprescindible no cabe, no hay propuesta y se devuelve la explicación', () => {
     const s = setup();
     const big = { ...s.base, goals: [...s.base.goals,
       { ...s.base.goals[0], id: 'x', minutesPerSession: 480, sessionsPerWeek: 7,
-        essential: false, protected: false }] };
+        essential: true, protected: false }] };
     const r = buildProposal(big, s.current, { reason: 'x', origin: 'user' }, s.ctx);
     expect(r.ok).toBe(false);
     expect(r.result.suggestions.length).toBeGreaterThan(0);

@@ -1,4 +1,5 @@
-import { generateWeekPlan, type EngineInput, type PlanResult } from './engine';
+import type { EngineInput, PlanResult } from './engine';
+import { planWithRelief } from './relax';
 import { newId } from './ids';
 import { labelOf, type LabelCtx } from './blockLabel';
 import type { Change, Proposal } from './proposal';
@@ -87,7 +88,7 @@ export function buildProposal(
   const keep = current.filter((b) => isKept(b, base.now)
     && !(b.status === 'planned' && b.locked && !started(b) && added.some((e) => overlaps(b, e))));
   const limits = [...(base.limits ?? []), ...(spec.addLimits ?? [])];
-  const result = generateWeekPlan({ ...base, events, limits, keep });
+  const { result, notes } = planWithRelief({ ...base, events, limits, keep }, ctx.categories);
   if (result.status !== 'ok') return { ok: false, result };
 
   const keepIds = new Set(keep.map((b) => b.id));
@@ -101,7 +102,7 @@ export function buildProposal(
       reason: spec.reason, status: 'pending', changes, removed, blocks: result.blocks,
       addEvents: added, removeEventIds: [...gone], addLimits: spec.addLimits ?? [],
       unplaced: result.unplaced.map((u) => `«${u.title}»: ${u.reason}.`),
-      warnings: result.warnings, baseHash: hashBlocks(removed),
+      warnings: [...notes, ...result.warnings], baseHash: hashBlocks(removed),
     },
   };
 }

@@ -17,6 +17,8 @@ interface State {
   open: boolean; status: Status; messages: Message[]; transcript: string; level: number;
   ctx: Context; continuous: boolean; muted: boolean; consent: boolean; error: string | null;
   setOpen: (o: boolean) => void;
+  /** Abre el asistente listo para que cuentes tu semana. */
+  startWeek: () => void;
   send: (text: string) => Promise<void>;
   listen: () => Promise<void>;
   finish: () => void;
@@ -49,7 +51,9 @@ export const useAssistant = create<State>((set, get) => {
       if (ids.length) set((s) => ({ ctx: { ...s.ctx, lastTaskIds: ids } }));
       const { pending, notice } = useProposals.getState();
       if (pending) add(msg('bot', 'Esto cambiaría en tu calendario:', { card: { kind: 'proposal' } }));
-      else if (notice) add(msg('bot', notice.text));
+      else if (notice) {
+        add(msg('bot', [notice.text, ...notice.suggestions.map((t) => `• ${t}`)].join('\n')));
+      }
     } catch (e) {
       add(msg('bot', `No he podido hacerlo: ${e instanceof Error ? e.message : 'error'}.`));
     }
@@ -72,6 +76,12 @@ export const useAssistant = create<State>((set, get) => {
     setOpen(o) {
       if (!o) { stopAudio(); stopSpeaking(); set({ status: 'idle', transcript: '' }); }
       set({ open: o });
+    },
+    startWeek() {
+      set((s) => ({ open: true, messages: [...s.messages, msg('bot', 'Cuéntame tu semana: qué '
+        + 'compromisos tienes y cuándo. Por ejemplo: «Esta semana tengo trabajo el lunes y el '
+        + 'martes de 9 a 15, el miércoles dentista a las 5 y el sábado viaje todo el día». '
+        + 'Recoloco todo lo demás.', { quick: ['Esta semana tengo '] })] }));
     },
     async send(text) {
       const t = text.trim();
