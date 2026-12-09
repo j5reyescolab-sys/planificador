@@ -3,6 +3,7 @@ import { colorOf, labelOf, type LabelCtx } from '../../../domain/blockLabel';
 import { isMovable } from '../../../domain/calendar';
 import type { PlanBlock } from '../../../domain/types';
 import { Button } from '../../components/ui';
+import { MealTimeEditor } from '../../components/MealTimeEditor';
 
 /** Detalle del bloque seleccionado con sus acciones. */
 export function BlockSheet({ b, ctx, onStatus, onRemove, onCancelEvent, onClose }: {
@@ -42,6 +43,14 @@ export function BlockSheet({ b, ctx, onStatus, onRemove, onCancelEvent, onClose 
           <Button variant="danger" onClick={onCancelEvent}>Cancelar compromiso</Button>
           <p className="mt-2 text-[11px] text-stone-400">
             Te propondré cómo aprovechar el hueco; tú decides.
+          </p>
+        </div>
+      ) : b.source === 'meal' ? (
+        <div className="mt-3">
+          <MealTimeEditor date={b.date} meal={b.refId ?? 'Comida'} start={b.start}
+            onDone={onClose} />
+          <p className="mt-2 text-[11px] text-stone-400">
+            Solo cambia este día. Tu rutina de comidas se edita en Perfil.
           </p>
         </div>
       ) : (

@@ -42,6 +42,7 @@ export function TodayScreen() {
   const date = new Date().toLocaleDateString('es-ES',
     { weekday: 'long', day: 'numeric', month: 'long' });
   const ctx = { goals, tasks, fixed, events, categories };
+  const noticeCount = last ? last.warnings.length + last.unplaced.length : 0;
 
   return (
     <div>
@@ -61,20 +62,36 @@ export function TodayScreen() {
         </div>
       )}
       <PendingProposal />
-      <PlanNotices result={last} />
-      <div className="mb-5 flex items-center gap-3">
+      {last && last.status === 'infeasible' ? <PlanNotices result={last} />
+        : noticeCount > 0 && (
+          <details className="mb-4 rounded-xl bg-amber-50 text-sm text-amber-900 dark:bg-amber-950
+            dark:text-amber-100">
+            <summary className="cursor-pointer px-3 py-2">
+              ⚠ {noticeCount} aviso{noticeCount > 1 ? 's' : ''} del plan
+            </summary>
+            <div className="-mt-4 px-0"><PlanNotices result={last} /></div>
+          </details>
+        )}
+      <div className="mb-4 flex items-center gap-3">
         <Button onClick={() => (mine.length
           ? void propose({ reason: 'Replanificar desde ahora', origin: 'user' }) : void run())}>
           {busy ? 'Planificando…'
-            : mine.length ? 'Replanificar desde ahora' : 'Planificar mi semana'}
+            : mine.length ? 'Replanificar' : 'Planificar mi semana'}
         </Button>
         {week > 0 && (
           <span className="text-xs text-stone-500">
-            Semana: {formatHours(week)} planificadas de {formatHours(weekFree)} libres
+            Semana: {formatHours(week)} de {formatHours(weekFree)} libres
           </span>
         )}
       </div>
-      {mine.length > 0 && <ReorgPanel />}
+      {mine.length > 0 && (
+        <details className="mb-5">
+          <summary className="cursor-pointer text-sm text-stone-500">
+            Ajustar el día (imprevistos, compromisos…)
+          </summary>
+          <div className="mt-3"><ReorgPanel /></div>
+        </details>
+      )}
       {mine.length > 0 ? (
         <PlanTimeline blocks={mine} ctx={ctx} wake={profile.wakeTime} sleep={profile.sleepTime}
           nextId={next?.id}

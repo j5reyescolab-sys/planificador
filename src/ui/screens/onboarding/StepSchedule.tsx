@@ -1,6 +1,7 @@
 import { useProfile } from '../../../state/useProfile';
 import { formatHours, sleepMin } from '../../../domain/time';
 import { DayPicker, Field } from '../../components/ui';
+import { MealsEditor } from '../../components/MealsEditor';
 import { FixedList } from '../../components/FixedList';
 import { upsert, type StepProps } from './draft';
 
@@ -21,6 +22,10 @@ export function StepSchedule({ draft, set }: StepProps) {
       <p className="text-xs text-stone-500">
         Duermes {formatHours(sleepMin(p.sleepTime, p.wakeTime))}. El sueño siempre se respeta.
       </p>
+      <div>
+        <div className="mb-1 text-sm font-medium">Comidas</div>
+        <MealsEditor meals={p.meals} onChange={(meals) => setP({ meals })} />
+      </div>
       <div className="text-sm">
         <div className="mb-1.5">Días de descanso</div>
         <DayPicker value={p.restDays} onChange={(restDays) => setP({ restDays })} />

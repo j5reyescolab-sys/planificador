@@ -43,6 +43,12 @@ export function ProposalCard({ p, onAccept, onReject }: {
           📌 Se añade <b>{e.title}</b> ({day(e.date)} {e.start}–{e.end})
         </p>
       ))}
+      {p.addLimits.map((l) => (
+        <p key={l.id} className="mb-1 text-sm">
+          {l.kind === 'mealAt' ? `🍽️ ${l.meal}: ${day(l.date)} a las ${l.time}`
+            : `⏱ ${day(l.date)}: terminar de trabajar antes de las ${l.time}`}
+        </p>
+      ))}
       {p.removeEventIds.length > 0 && (
         <p className="mb-1 text-sm">🗑️ Se cancela el compromiso.</p>
       )}

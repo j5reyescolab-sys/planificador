@@ -155,3 +155,53 @@ describe('motor de planificación', () => {
     placed.forEach((b) => expect(b.date >= '2026-12-10').toBe(true));
   });
 });
+
+describe('comida cambiada un día', () => {
+  it('mueve solo esa comida ese día', () => {
+    const i = input('employee');
+    const meal = i.profile.meals[i.profile.meals.length - 1];
+    const lim = [{ id: 'm', date: '2026-12-08', kind: 'mealAt' as const, time: '22:00',
+      meal: meal.name }];
+    const r = generateWeekPlan({ ...i, limits: lim });
+    const at = (d: string) => r.blocks.find((b) => b.source === 'meal' && b.refId === meal.name
+      && b.date === d)?.start;
+    expect(at('2026-12-08')).toBe('22:00');
+    expect(at('2026-12-09')).not.toBe('22:00');
+  });
+});
+
+describe('día laboral típico', () => {
+  it('solo planifica antes de salir y después de comer en casa, sin pisar nada', () => {
+    const base = input('custom');
+    const goal = (id: string, title: string, min: number, n: number) => ({ id, title,
+      categoryId: 'cat_project', minutesPerSession: min, sessionsPerWeek: n,
+      preferredWindow: 'any' as const, essential: false, protected: false, active: true });
+    const i = {
+      ...base,
+      profile: { ...base.profile, wakeTime: '06:00', sleepTime: '23:00', restDays: [5, 6],
+        meals: [{ name: 'Desayuno', start: '06:30', durationMin: 30 },
+          { name: 'Comida', start: '15:30', durationMin: 45 },
+          { name: 'Cena', start: '21:00', durationMin: 45 }] },
+      fixed: [{ id: 'job', title: 'Trabajo', categoryId: 'cat_work', days: [0, 1, 2, 3, 4],
+        start: '09:30', end: '15:00', commuteMin: 30 }],
+      goals: [goal('en', 'Inglés', 60, 3), goal('gym', 'Entrenar', 60, 3),
+        goal('pj', 'Proyecto', 90, 3)],
+    };
+    const r = generateWeekPlan(i);
+    expect(r.status).toBe('ok');
+    const all = r.blocks;
+    for (const date of new Set(all.map((b) => b.date))) {
+      const day = all.filter((b) => b.date === date).map(iv).sort((a, b) => a[0] - b[0]);
+      day.forEach(([s], k) => { if (k) expect(s).toBeGreaterThanOrEqual(day[k - 1][1]); });
+    }
+    const wd = planned(all).filter((b) => ['2026-12-07', '2026-12-08'].includes(b.date));
+    wd.forEach((b) => {
+      const [s, e] = iv(b);
+      expect(e <= toMin('09:00') || s >= toMin('16:15')).toBe(true);
+    });
+    for (const g of ['en', 'gym', 'pj']) {
+      const days = new Set(planned(all).filter((b) => b.refId === g).map((b) => b.date));
+      expect(days.size).toBe(3);
+    }
+  });
+});

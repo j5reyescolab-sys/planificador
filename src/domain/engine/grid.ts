@@ -88,7 +88,10 @@ export function buildDays(input: EngineInput): DayState[] {
     const ivs = (src: PlanBlock['source']): Iv[] => blocks.filter((b) => b.source === src)
       .map((b): Iv => [toMin(b.start), endOf(b)]);
     const hard = [...ivs('fixed'), ...ivs('event')];
-    for (const m of p.meals) {
+    for (const m0 of p.meals) {
+      const ov = limits.filter((l) => l.date === date && l.kind === 'mealAt' && l.meal === m0.name)
+        .pop();
+      const m = ov ? { ...m0, start: ov.time } : m0;
       const span = mealSpan(m, hard, ivs('commute'));
       if (span) add(span[0], span[1], 'meal', { refId: m.name, locked: true });
     }

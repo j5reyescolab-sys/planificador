@@ -108,8 +108,10 @@ export const CalendarEvent = z.object({
 export const DayLimit = z.object({
   id: z.string(),
   date: ISODate,
-  kind: z.literal('focusEnd'),
+  /** focusEnd: el trabajo acaba antes de `time`. mealAt: esa comida es a `time` solo ese día. */
+  kind: z.enum(['focusEnd', 'mealAt']),
   time: HHMM,
+  meal: z.string().optional(),
 });
 
 export const PlanBlock = z.object({

@@ -80,3 +80,10 @@ Ver `docs/asistente.md`. Capas: nlu → dialog → Effect → run (stores) → p
 
 ## Estadísticas (`domain/stats.ts`, `ui/screens/progress/`)
 `hoursByCategory` (hecho vs planificado, semana/mes), `monthlyEvolution` (6 meses), `rewards` (premios por constancia: rachas, constancia ≥80 %, tareas). La pantalla carga ~26 semanas de bloques.
+
+## Hoy y comidas por día (`ui/screens/today/`, `components/MealTimeEditor`)
+Hoy: cabecera + progreso, avisos plegados, «Replanificar», «Ajustar el día» plegado y la
+línea del día (tarjetas para objetivos/tareas/compromisos; comidas, trayectos y descansos
+discretos; huecos libres ≥ 30 min). **Cambiar hora** de una comida (en Hoy o tocando la comida en
+el calendario) crea una propuesta con un `DayLimit{kind:'mealAt', meal, time}`: solo ese día;
+la rutina del perfil no cambia. Onboarding y Perfil comparten `MealsEditor`.
