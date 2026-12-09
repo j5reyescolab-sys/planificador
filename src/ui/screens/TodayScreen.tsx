@@ -7,6 +7,7 @@ import { blockSpan, formatHours, toISO, toMin } from '../../domain/time';
 import { Button } from '../components/ui';
 import { PlanTimeline } from './today/PlanTimeline';
 import { PlanNotices } from './today/PlanNotices';
+import { WhyPlan } from './today/WhyPlan';
 import { ReorgPanel } from './today/ReorgPanel';
 import { PendingProposal } from '../components/PendingProposal';
 import { useProposals } from '../../state/useProposals';
@@ -92,6 +93,7 @@ export function TodayScreen() {
           <div className="mt-3"><ReorgPanel /></div>
         </details>
       )}
+      {mine.length > 0 && <WhyPlan />}
       {mine.length > 0 ? (
         <PlanTimeline blocks={mine} ctx={ctx} wake={profile.wakeTime} sleep={profile.sleepTime}
           nextId={next?.id}
