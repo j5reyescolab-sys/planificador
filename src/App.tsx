@@ -1,0 +1,26 @@
+import { useEffect } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { useProfile } from './state/useProfile';
+import { NavBar } from './ui/components/NavBar';
+import { TodayScreen } from './ui/screens/TodayScreen';
+import { ProfileScreen } from './ui/screens/ProfileScreen';
+
+/** Rutas activas. Cada módulo nuevo añade aquí su pantalla y su entrada en NavBar. */
+export function App() {
+  const { ready, load } = useProfile();
+  useEffect(() => { void load(); }, [load]);
+
+  if (!ready) return <div className="p-8 text-sm text-stone-400">Cargando…</div>;
+  return (
+    <div className="flex min-h-dvh flex-col md:flex-row">
+      <NavBar />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-24 pt-6 md:pb-10">
+        <Routes>
+          <Route path="/hoy" element={<TodayScreen />} />
+          <Route path="/perfil" element={<ProfileScreen />} />
+          <Route path="*" element={<Navigate to="/hoy" replace />} />
+        </Routes>
+      </main>
+    </div>
+  );
+}

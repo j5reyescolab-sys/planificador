@@ -1,0 +1,30 @@
+import Dexie, { type Table } from 'dexie';
+import type {
+  CalendarEvent, Category, FixedSchedule, Goal, PlanBlock, Task, UserProfile,
+} from '../domain/types';
+
+/** Base de datos local (IndexedDB). Para migrar: añadir `this.version(n+1)`. */
+export class PlannerDB extends Dexie {
+  profile!: Table<UserProfile, string>;
+  categories!: Table<Category, string>;
+  fixedSchedules!: Table<FixedSchedule, string>;
+  goals!: Table<Goal, string>;
+  tasks!: Table<Task, string>;
+  events!: Table<CalendarEvent, string>;
+  planBlocks!: Table<PlanBlock, string>;
+
+  constructor(name = 'planificador') {
+    super(name);
+    this.version(1).stores({
+      profile: 'id',
+      categories: 'id, kind',
+      fixedSchedules: 'id, categoryId',
+      goals: 'id, categoryId, active',
+      tasks: 'id, status, priority, deadline, categoryId',
+      events: 'id, date',
+      planBlocks: 'id, date, [date+start], refId',
+    });
+  }
+}
+
+export const db = new PlannerDB();
