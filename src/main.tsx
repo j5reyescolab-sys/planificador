@@ -16,3 +16,6 @@ createRoot(document.getElementById('root')!).render(
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => { void navigator.serviceWorker.register('./sw.js'); });
 }
+
+// Pide al navegador que no borre los datos de la app si hay poco espacio.
+void navigator.storage?.persist?.();

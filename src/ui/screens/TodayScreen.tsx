@@ -11,6 +11,7 @@ import { WhyPlan } from './today/WhyPlan';
 import { ReorgPanel } from './today/ReorgPanel';
 import { PendingProposal } from '../components/PendingProposal';
 import { useProposals } from '../../state/useProposals';
+import { daysSinceBackup } from '../../sync/google';
 import { useAssistant } from '../../state/useAssistant';
 
 export function TodayScreen() {
@@ -63,6 +64,13 @@ export function TodayScreen() {
           <div className="h-full rounded-full bg-emerald-500 transition-all"
             style={{ width: `${Math.round((done / total) * 100)}%` }} />
         </div>
+      )}
+      {(daysSinceBackup() ?? 99) >= 7 && (
+        <p className="mb-4 rounded-xl bg-stone-100 p-3 text-xs text-stone-600 dark:bg-stone-800
+          dark:text-stone-300">
+          💾 Tus datos solo viven en este dispositivo. <Link className="underline"
+            to="/perfil">Guarda una copia</Link> (archivo o tu cuenta de Google) para no perderlos.
+        </p>
       )}
       <PendingProposal />
       {last && last.status === 'infeasible' ? <PlanNotices result={last} />

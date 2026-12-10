@@ -1,10 +1,9 @@
 import { useProfile } from '../../../state/useProfile';
 import { GoalEditor } from '../../components/GoalEditor';
-import { FeasibilityBanner } from '../../components/FeasibilityBanner';
-import type { Feasibility } from '../../../domain/feasibility';
+import { GoalFit } from '../../components/GoalFit';
 import { upsert, type StepProps } from './draft';
 
-export function StepGoals({ draft, set, feasibility }: StepProps & { feasibility: Feasibility }) {
+export function StepGoals({ draft, set }: StepProps) {
   const { categories } = useProfile();
   return (
     <div className="space-y-4">
@@ -12,7 +11,8 @@ export function StepGoals({ draft, set, feasibility }: StepProps & { feasibility
         ¿Cuánto tiempo quieres dedicar a cada cosa? Marca lo imprescindible y lo que no se
         debe mover nunca (por ejemplo, entrenar).
       </p>
-      <FeasibilityBanner f={feasibility} goals={draft.goals} />
+      <GoalFit profile={draft.profile} fixed={draft.fixed} goals={draft.goals}
+        categories={categories} onApply={(goals) => set({ ...draft, goals })} />
       <GoalEditor goals={draft.goals} categories={categories}
         onSave={(g) => set({ ...draft, goals: upsert(draft.goals, g) })}
         onRemove={(id) => set({ ...draft, goals: draft.goals.filter((g) => g.id !== id) })} />

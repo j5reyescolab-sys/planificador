@@ -3,7 +3,8 @@ import { db } from '../data/db';
 import { limitRepo, blockRepo, eventRepo, taskRepo } from '../data/repos';
 import { canPlace, movedBlock } from '../domain/calendar';
 import { isKept } from '../domain/replan';
-import { generateWeekPlan, type PlanResult } from '../domain/engine';
+import type { PlanResult } from '../domain/engine';
+import { planWithRelief } from '../domain/relax';
 import { addDaysISO, toHHMM, toISO, toMin, weekStartISO } from '../domain/time';
 import type { CalendarEvent, PlanBlock, Task } from '../domain/types';
 import { useProfile } from './useProfile';
@@ -88,9 +89,10 @@ export const usePlan = create<PlanState>((set, get) => ({
     const now = nowInfo();
     const keep = blocks.filter((b) => isKept(b, now));
     const limits = await limitRepo.all();
-    const result = generateWeekPlan({
+    const { result, notes } = planWithRelief({
       profile: profile!, fixed, goals, tasks, events, limits, categories, weekStart, now, keep,
-    });
+    }, categories);
+    result.warnings = [...notes, ...result.warnings];
     if (result.status === 'ok') {
       // Reemplaza lo planificado desde hoy, salvo lo conservado.
       const drop = blocks.filter((b) => b.date >= now.date && !isKept(b, now)).map((b) => b.id);

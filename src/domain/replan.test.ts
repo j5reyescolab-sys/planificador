@@ -97,14 +97,14 @@ describe('reorganización', () => {
       .toBe(true);
   });
 
-  it('si lo imprescindible no cabe, no hay propuesta y se devuelve la explicación', () => {
+  it('si ni lo imprescindible cabe, recorta igualmente y lo explica', () => {
     const s = setup();
     const big = { ...s.base, goals: [...s.base.goals,
-      { ...s.base.goals[0], id: 'x', minutesPerSession: 480, sessionsPerWeek: 7,
+      { ...s.base.goals[0], id: 'x', title: 'Enorme', minutesPerSession: 480, sessionsPerWeek: 7,
         essential: true, protected: false }] };
     const r = buildProposal(big, s.current, { reason: 'x', origin: 'user' }, s.ctx);
-    expect(r.ok).toBe(false);
-    expect(r.result.suggestions.length).toBeGreaterThan(0);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.proposal.warnings.some((w) => w.includes('«Enorme»'))).toBe(true);
   });
 });
 

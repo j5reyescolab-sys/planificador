@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { exportBackup, importBackup } from '../../../data/backup';
 import { Button, Section } from '../../components/ui';
+import { GoogleBackup } from '../../components/GoogleBackup';
+import { markBackup } from '../../../sync/google';
 
 interface InstallEvent extends Event { prompt: () => Promise<void> }
 
@@ -23,6 +25,7 @@ export function AppSection() {
       download: `planificador-${new Date().toISOString().slice(0, 10)}.json` });
     a.click();
     URL.revokeObjectURL(url);
+    markBackup();
     setMsg('Copia guardada.');
   };
   const load = async (f?: File) => {
@@ -49,6 +52,7 @@ export function AppSection() {
         <input ref={file} type="file" accept="application/json" className="hidden"
           aria-label="Archivo de copia" onChange={(e) => void load(e.target.files?.[0])} />
       </div>
+      <GoogleBackup onRestored={() => location.reload()} />
       {msg && <p role="status" className="text-xs text-stone-500">{msg}</p>}
     </Section>
   );

@@ -94,3 +94,5 @@ la rutina del perfil no cambia. Onboarding y Perfil comparten `MealsEditor`.
 
 **Avisos con respuesta** (`notify.ts`, `public/sw.js`, `ui/screens/ConfirmScreen`): los avisos salen por el service worker con botones ✓ Hecho / ✗ No hecho; el botón abre `#/confirmar?s=…&ids=…`, que apunta la respuesta. Perfil → «Enviar aviso de prueba» lo valida. Siguen limitados a cuando el navegador/app está en marcha (sin servidor push).
 Dos avisos por actividad: al empezar «¿Estás preparado?» (▶ Empiezo / ⏰ 15 min más tarde, que mueve el bloque con `editBlock`) y al acabar «¿Lo has hecho?» (✓ / ✗). Perfil → «Probar aviso de inicio/final».
+
+**Nunca sin plan** (`domain/relax.ts`, `components/GoalFit`): si los objetivos no caben, `reduceGoals` recorta sesiones de menos a más prioritario (flexibles → imprescindibles → «no mover»); onboarding/Perfil lo explican con «Ajustar por mí» y no bloquean; `generate`/propuestas lo aplican solo a esa semana y lo avisan. Copia: `data/backup.ts`, `sync/google.ts` (Drive appDataFolder), `storage.persist()` y aviso en Hoy si hace ≥7 días.
