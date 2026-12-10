@@ -63,6 +63,11 @@ export function AssistantSheet() {
       </div>
       {!a.consent && canRecognize() && <Consent />}
       <Waveform level={a.level} active={listening} />
+      {listening && (
+        <p className="text-center text-[11px] text-stone-500">
+          Habla con calma: me callo tras unos segundos sin oírte.
+        </p>
+      )}
       <div className="flex items-center justify-center gap-3 pb-2">
         {listening ? (
           <>

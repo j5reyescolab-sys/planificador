@@ -35,7 +35,19 @@ interface State {
 
 let session: Session | null = null;
 let meter: Meter | null = null;
-const stopAudio = () => { session?.cancel(); session = null; meter?.stop(); meter = null; };
+let epoch = 0;
+const stopAudio = () => {
+  epoch++; session?.cancel(); session = null; meter?.stop(); meter = null;
+};
+const ERRORS: Record<string, string> = {
+  'not-allowed': 'No tengo permiso para usar el micrófono. Actívalo en el candado de la barra de '
+    + 'direcciones y vuelve a pulsar 🎤, o escribe.',
+  'service-not-allowed': 'Este navegador no deja usar el reconocimiento de voz aquí. Prueba con '
+    + 'Chrome o Edge, o escribe.',
+  'audio-capture': 'No encuentro ningún micrófono conectado.',
+  network: 'El reconocimiento de voz necesita internet (Chrome usa los servidores de Google).',
+  'language-not-supported': 'Tu navegador no tiene reconocimiento de voz en español.',
+};
 const msg = (from: Message['from'], text: string, extra: Partial<Message> = {}): Message =>
   ({ id: newId('msg'), from, text, ...extra });
 
@@ -100,26 +112,33 @@ export const useAssistant = create<State>((set, get) => {
     async quick(text) { await get().send(text); },
     async listen() {
       if (!get().consent || get().status === 'listening') return;
-      stopSpeaking();
+      stopSpeaking(); stopAudio();
+      const mine = epoch;
       set({ status: 'listening', transcript: '', error: null });
-      meter = await startMeter((level) => set({ level }));
       session = startRecognizing({
-        onText: (transcript) => set({ transcript }),
+        // El medidor de ondas arranca cuando ya hay micrófono; si falla, no pasa nada.
+        onStart: () => {
+          void startMeter((level) => set({ level })).then((m) => {
+            if (mine === epoch && get().status === 'listening') meter = m; else m.stop();
+          });
+        },
+        onText: (transcript) => { if (mine === epoch) set({ transcript }); },
         onEnd: (final) => {
+          if (mine !== epoch) return;
           meter?.stop(); meter = null; session = null; set({ level: 0 });
-          if (final) void get().send(final); else set({ status: 'idle', transcript: '' });
+          if (final) void get().send(final);
+          else set({ status: 'idle', transcript: '', error: 'No te he oído. Pulsa 🎤 y habla.' });
         },
         onError: (code) => {
+          if (mine !== epoch) return;
           stopAudio();
-          set({ status: 'idle', transcript: '', error: code === 'not-allowed'
-            ? 'No tengo permiso para usar el micrófono. Actívalo en el navegador o escribe.'
-            : 'No he podido oírte. Prueba otra vez o escribe.' });
+          set({ status: 'idle', transcript: '', level: 0,
+            error: ERRORS[code] ?? `No he podido oírte (${code}). Prueba otra vez o escribe.` });
         },
       });
-      if (!session) {
-        meter?.stop(); meter = null;
-        set({ status: 'idle', error: canRecognize() ? null
-          : 'Este navegador no reconoce voz. Escribe tu mensaje.' });
+      if (!session && mine === epoch) {
+        set({ status: 'idle', error: canRecognize() ? 'No he podido activar el micrófono. '
+          + 'Revisa los permisos o escribe.' : 'Este navegador no reconoce voz. Escribe tu mensaje.' });
       }
     },
     finish() { session?.stop(); },

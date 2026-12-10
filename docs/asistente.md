@@ -46,3 +46,6 @@ guardan y entran al planificar esa semana.
 Si no cabe todo, `domain/relax.ts` recorta sesiones de lo flexible (nunca lo imprescindible ni
 «no mover») solo para esa semana y lo explica en la propuesta; si ni lo imprescindible cabe, no
 toca nada y dice por qué.
+
+## Micrófono: tiempos y errores
+`voice/recognizer.ts`: reconocimiento continuo; se da por terminada la frase tras **2,5 s de silencio** (`SILENCE_MS`) y se corta sola a los **8 s** si no dices nada (`NO_SPEECH_MS`); máximo 60 s. El medidor de ondas arranca después del reconocimiento y su fallo no lo afecta. Los errores muestran su causa (permiso, sin micrófono, sin internet, idioma) con el código.
